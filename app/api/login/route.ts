@@ -3,7 +3,7 @@ import { checkPasscode, createSessionValue, isAuthConfigured, SESSION_COOKIE, SE
 export async function POST(request: Request) {
   if (!isAuthConfigured()) {
     return Response.json(
-      { error: "The app isn't set up yet: APP_PASSCODE (and SESSION_SECRET) must be set." },
+      { error: "The app isn't set up yet: APP_PASSCODE (or APP_PASSWORD) and SESSION_SECRET must be set." },
       { status: 500 },
     );
   }

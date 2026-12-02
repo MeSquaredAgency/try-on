@@ -13,8 +13,13 @@ function base64url(bytes: ArrayBuffer): string {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+/** APP_PASSCODE, or APP_PASSWORD as an accepted alias. */
+function configuredPasscode(): string | undefined {
+  return process.env.APP_PASSCODE || process.env.APP_PASSWORD || undefined;
+}
+
 function signingKeyMaterial(): string | null {
-  const passcode = process.env.APP_PASSCODE;
+  const passcode = configuredPasscode();
   if (!passcode) return null;
   const secret =
     process.env.SESSION_SECRET ??
@@ -52,7 +57,7 @@ export function isAuthConfigured(): boolean {
 }
 
 export function checkPasscode(input: string): boolean {
-  const passcode = process.env.APP_PASSCODE;
+  const passcode = configuredPasscode();
   if (!passcode) return false;
   return safeEqual(input.trim(), passcode);
 }

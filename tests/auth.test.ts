@@ -39,6 +39,17 @@ describe("auth", () => {
     expect(await verifySessionValue(value)).toBe(false);
   });
 
+  it("accepts APP_PASSWORD as an alias for APP_PASSCODE", async () => {
+    delete process.env.APP_PASSCODE;
+    process.env.APP_PASSWORD = "alias pass";
+    try {
+      expect(checkPasscode("alias pass")).toBe(true);
+      expect(await verifySessionValue(await createSessionValue())).toBe(true);
+    } finally {
+      delete process.env.APP_PASSWORD;
+    }
+  });
+
   it("safeEqual compares exactly", () => {
     expect(safeEqual("abc", "abc")).toBe(true);
     expect(safeEqual("abc", "abd")).toBe(false);
