@@ -119,11 +119,27 @@ npm run dev                  # http://localhost:3000
 | `lib/tweaks.ts` | The one-tap tweak buttons: the instruction each one sends, and the name she sees |
 | `lib/engines/` | `gemini.ts` (real), `mock.ts` (free), and a shared interface for adding other engines later |
 | `lib/store.ts` | IndexedDB storage on the phone |
+| `lib/backup.ts`, `lib/backup-merge.ts` | Her private backup: automatic merge-upload after each change, and restore on a new phone |
 | `components/HerSettings.tsx` | Her Settings page (`/setup`): Home Screen tip, how to send outfits, a note from you |
 | `app/admin/page.tsx` | Hidden Setup page (`/admin`): Share Sheet setup, AI status, Start fresh, Log out |
-| `app/api/*` | `tryon`, `edit`, `inbox`, `login`/`logout`, `setup-info` |
+| `app/api/*` | `tryon`, `edit`, `inbox`, `backup`, `login`/`logout`, `setup-info` |
 | `proxy.ts` | Passcode gate. This is Next 16's name for middleware |
 | `docs/shortcut-setup.md` | Share Sheet Shortcut, step by step |
+
+## Her backup
+
+Her photos and looks live on her iPhone, and a private copy is kept in the project's Vercel Blob
+store (`backup/` in the same store as the Share Sheet inbox). It's only readable through the
+passcode-protected `/api/backup` route.
+
+- **Automatic.** A couple of seconds after any change, the phone merges its photos and looks into
+  the backup, uploading only images the backup doesn't have yet.
+- **Merges, never overwrites.** The backup keeps looks added on another phone. A look deleted on
+  her phone is deleted from the backup too. A second phone with nothing on it can't wipe the
+  backup.
+- **New iPhone:** when the app opens empty and a backup exists, the home screen offers *Bring
+  them back*. Setup also has **Back up now** and **Restore to this phone**.
+- **Start fresh** (in Setup) clears the phone and the backup, so test looks don't come back.
 
 ## Known limits
 

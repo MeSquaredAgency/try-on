@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { peekBackup, restoreFromBackup, scheduleBackup } from "@/lib/backup";
 import { ApiError, editImage, tryOn } from "@/lib/client-api";
 import { imageSize } from "@/lib/image-prep";
 import {
@@ -43,6 +44,9 @@ export function useStudio() {
   const [busy, setBusy] = useState<Busy | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const busyRef = useRef(false);
+  // On an empty phone with a backup: how much there is to bring back.
+  const [restorable, setRestorable] = useState<{ looks: number; photos: number } | null>(null);
+  const [restoring, setRestoring] = useState(false);
   // Where the home screen was scrolled to when a look opened, so Back returns there.
   const homeScroll = useRef<number | null>(null);
 
@@ -59,7 +63,28 @@ export function useStudio() {
       setOutfitId(p.find((x) => x.kind === "outfit" && x.id === savedOutfit)?.id ?? null);
       setHqState(getPref("hq", "0") === "1");
       setLoaded(true);
+      if (p.length === 0 && l.length === 0) {
+        peekBackup()
+          .then(setRestorable)
+          .catch(() => undefined);
+      }
     });
+  }, []);
+
+  // Any change to her photos or looks is backed up shortly after (see lib/backup.ts).
+  useEffect(() => {
+    if (loaded) scheduleBackup();
+  }, [loaded, photos, looks]);
+
+  const restore = useCallback(async () => {
+    setRestoring(true);
+    try {
+      await restoreFromBackup();
+      window.location.reload();
+    } catch (err) {
+      setRestoring(false);
+      setToast((err as Error).message || "Couldn't bring your looks back. Try again in a moment.");
+    }
   }, []);
 
   // iOS back-swipe / browser back closes an open look.
@@ -239,6 +264,11 @@ export function useStudio() {
     deleteLook,
     onPhotoAdded,
     removePhoto,
+    // Only offered while the phone is still empty.
+    restorable: photos.length === 0 && looks.length === 0 ? restorable : null,
+    restoring,
+    restore,
+    dismissRestore: () => setRestorable(null),
   };
 }
 

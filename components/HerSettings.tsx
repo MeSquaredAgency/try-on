@@ -76,7 +76,7 @@ export function HerSettings() {
 
       <Group title="Your photos">
         <TipRow icon={<LockKeyhole size={20} strokeWidth={1.6} />}>
-          Your photos and looks are kept on this iPhone, just for you.
+          Your photos and looks are kept on this iPhone, with a private backup just for you.
         </TipRow>
       </Group>
 

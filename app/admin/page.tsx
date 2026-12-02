@@ -1,8 +1,21 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Check, ChevronDown, CircleAlert, Copy, Eraser, LogOut, Share, SquarePlus, WandSparkles } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  CircleAlert,
+  CloudDownload,
+  CloudUpload,
+  Copy,
+  Eraser,
+  LogOut,
+  Share,
+  SquarePlus,
+  WandSparkles,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { backupNow, deleteBackup, fetchRemote, restoreFromBackup } from "@/lib/backup";
 import { listInbox, removeInboxItem } from "@/lib/client-api";
 import { clearEverything } from "@/lib/store";
 import { BackLink, Group, TipRow } from "@/components/settings-ui";
@@ -78,17 +91,67 @@ function StatusRow({ label, value, ok }: { label: string; value: string; ok?: bo
   );
 }
 
+type BackupState =
+  | { state: "loading" }
+  | { state: "off" }
+  | { state: "error" }
+  | { state: "ready"; looks: number; photos: number; at: number | null };
+
+const when = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 export default function AdminPage() {
   const [info, setInfo] = useState<Info | null>(null);
   const [test, setTest] = useState<string | null>(null);
   const [reset, setReset] = useState<"idle" | "confirm" | "working">("idle");
+  const [backup, setBackup] = useState<BackupState>({ state: "loading" });
+  const [backupBusy, setBackupBusy] = useState<"saving" | "restoring" | null>(null);
+  const [backupNote, setBackupNote] = useState<string | null>(null);
+
+  async function loadBackup() {
+    try {
+      const remote = await fetchRemote();
+      if (!remote.enabled) return setBackup({ state: "off" });
+      const m = remote.manifest;
+      setBackup({ state: "ready", looks: m?.looks.length ?? 0, photos: m?.photos.length ?? 0, at: m?.updatedAt ?? null });
+    } catch {
+      setBackup({ state: "error" });
+    }
+  }
 
   useEffect(() => {
     fetch("/api/setup-info", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data: Info | null) => setInfo(data))
       .catch(() => setInfo(null));
+    const t = setTimeout(loadBackup, 0);
+    return () => clearTimeout(t);
   }, []);
+
+  async function saveNow() {
+    setBackupBusy("saving");
+    setBackupNote(null);
+    const result = await backupNow();
+    setBackupBusy(null);
+    if (result.ok) setBackupNote("Backed up ✓");
+    else if (result.reason === "empty") setBackupNote("Nothing on this phone to back up yet.");
+    else if (result.reason === "off") setBackupNote("The backup needs a Vercel Blob store.");
+    else setBackupNote("Couldn't back up just now. It will try again after the next change.");
+    await loadBackup();
+  }
+
+  async function restoreHere() {
+    setBackupBusy("restoring");
+    setBackupNote(null);
+    try {
+      await restoreFromBackup();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = "/";
+    } catch (err) {
+      setBackupBusy(null);
+      setBackupNote((err as Error).message || "Couldn't restore. Try again.");
+    }
+  }
 
   async function sendTest() {
     if (!info?.inboxToken) return;
@@ -125,6 +188,7 @@ export default function AdminPage() {
     try {
       const items = (await listInbox().catch(() => null)) ?? [];
       await Promise.all(items.map((item) => removeInboxItem(item.id).catch(() => undefined)));
+      await deleteBackup();
       await clearEverything();
       // Full reload so the home screen starts from an empty dressing room.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -159,6 +223,48 @@ export default function AdminPage() {
           </>
         )}
       </Group>
+
+      <Group title="Her backup">
+        {backup.state === "loading" ? (
+          <div className="skeleton h-[148px]" />
+        ) : backup.state === "off" ? (
+          <StatusRow label="Backup" ok={false} value="Off: needs a Vercel Blob store" />
+        ) : backup.state === "error" ? (
+          <StatusRow label="Backup" ok={false} value="Couldn't check right now" />
+        ) : (
+          <>
+            <StatusRow
+              label="Backup"
+              ok={backup.at !== null}
+              value={backup.at !== null ? "On · automatic" : "Nothing saved yet"}
+            />
+            <StatusRow label="Last saved" value={backup.at !== null ? when.format(backup.at) : "–"} />
+            <StatusRow label="In the backup" value={`${plural(backup.looks, "look")} · ${plural(backup.photos, "photo")}`} />
+          </>
+        )}
+        <button
+          type="button"
+          onClick={saveNow}
+          disabled={backupBusy !== null || backup.state === "off"}
+          className="flex w-full items-center gap-2.5 border-t border-line px-5 py-4 text-[15px] font-semibold text-accent disabled:opacity-50"
+        >
+          <CloudUpload size={18} strokeWidth={1.8} />
+          {backupBusy === "saving" ? "Backing up…" : "Back up now"}
+        </button>
+        <button
+          type="button"
+          onClick={restoreHere}
+          disabled={backupBusy !== null || backup.state !== "ready" || backup.at === null}
+          className="flex w-full items-center gap-2.5 border-t border-line px-5 py-4 text-[15px] font-semibold text-accent disabled:opacity-50"
+        >
+          <CloudDownload size={18} strokeWidth={1.8} />
+          {backupBusy === "restoring" ? "Restoring…" : "Restore to this phone"}
+        </button>
+      </Group>
+      <p className="mt-2 px-1 text-[13px] leading-relaxed text-muted">
+        {backupNote ??
+          "Saves automatically after every change. On a new iPhone, the app offers to bring everything back."}
+      </p>
 
       <Group title="Her Home Screen">
         <TipRow icon={<SquarePlus size={22} strokeWidth={1.6} />}>
@@ -240,7 +346,8 @@ export default function AdminPage() {
 
       <Group title="Before you give it to her">
         <TipRow icon={<WandSparkles size={21} strokeWidth={1.6} />}>
-          Try it once yourself, then tap <b>Start fresh</b> so she opens an empty dressing room.
+          Try it once yourself, then tap <b>Start fresh</b> so she opens an empty dressing room. It also clears your
+          test looks from the online backup.
         </TipRow>
         <button
           type="button"
@@ -254,7 +361,7 @@ export default function AdminPage() {
           {reset === "working"
             ? "Clearing…"
             : reset === "confirm"
-              ? "Tap again to clear all photos and looks on this phone"
+              ? "Tap again to clear this phone and the online backup"
               : "Start fresh"}
         </button>
         <button
