@@ -13,7 +13,8 @@ import { PhotoCard } from "./PhotoCard";
 import { PhotoSheet } from "./PhotoSheet";
 import { Switch } from "./Switch";
 import { Toast } from "./Toast";
-import { Eyebrow, PrimaryButton, Spark } from "./ui";
+import { PET_NAME } from "@/lib/brand";
+import { PrimaryButton, Spark } from "./ui";
 
 function greetingFor(date: Date) {
   const h = date.getHours();
@@ -23,10 +24,9 @@ function greetingFor(date: Date) {
   return "Good evening";
 }
 
-const longDate = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
 
-/** The home screen. `herName` comes from the server (HER_NAME), so the app never has to ask. */
-export function Studio({ herName }: { herName: string }) {
+/** The home screen. It greets her by PET_NAME, so the app never has to ask her anything. */
+export function Studio() {
   const s = useStudio();
   const inbox = useInbox();
   const [sheet, setSheet] = useState<"person" | "outfit" | null>(null);
@@ -65,22 +65,11 @@ export function Studio({ herName }: { herName: string }) {
         >
           <header className="flex items-start justify-between gap-4 pt-3">
             <div className="min-w-0">
-              <Eyebrow className="min-h-[13px]">{now ? longDate.format(now) : ""}</Eyebrow>
-              <h1 className="mt-2.5 break-words font-serif text-[42px] leading-[0.95] tracking-[-0.01em] text-ink">
-                {herName ? (
-                  <>
-                    {/* The greeting depends on her clock, so it appears once the app has loaded. */}
-                    <span className={now ? undefined : "invisible"}>{now ? greetingFor(now) : "Hello"},</span>
-                    <br />
-                    <span className="italic">{herName}</span>
-                  </>
-                ) : (
-                  <>
-                    Your
-                    <br />
-                    <span className="italic">dressing room</span>
-                  </>
-                )}
+              <h1 className="mt-1.5 break-words font-serif text-[42px] leading-[0.95] tracking-[-0.01em] text-ink">
+                {/* The greeting depends on her clock, so it appears once the app has loaded. */}
+                <span className={now ? undefined : "invisible"}>{now ? greetingFor(now) : "Hello"},</span>
+                <br />
+                <span className="italic">{PET_NAME}</span>
               </h1>
             </div>
             <Link
@@ -93,7 +82,7 @@ export function Studio({ herName }: { herName: string }) {
           </header>
 
           <p className="mt-4 max-w-[30ch] text-[15px] leading-relaxed text-muted">
-            Choose a photo of you and a look you love. I&rsquo;ll dress you in it.
+            Find a look you love. You&rsquo;ll wear it better than any model.
           </p>
 
           <div className="relative mt-7 grid grid-cols-2 gap-3.5">
