@@ -1,6 +1,6 @@
 "use client";
 
-import { createStore, del, get, set, update } from "idb-keyval";
+import { clear, createStore, del, get, set, update } from "idb-keyval";
 
 // Everything personal lives on the phone, in IndexedDB. Add the app to the
 // Home Screen: Safari may clear storage for plain websites after a few weeks
@@ -140,6 +140,21 @@ export function setPref(key: string, value: string): void {
     localStorage.setItem(`pref:${key}`, value);
   } catch {
     // private mode / storage blocked: preferences just don't persist
+  }
+}
+
+/** Remove every photo, look and preference on this phone ("Start fresh" in Setup). */
+export async function clearEverything(): Promise<void> {
+  for (const pending of urlCache.values()) {
+    const url = await pending;
+    if (url) URL.revokeObjectURL(url);
+  }
+  urlCache.clear();
+  await clear(kv());
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith("pref:")) localStorage.removeItem(key);
+  } catch {
+    // storage blocked: nothing was saved there anyway
   }
 }
 
