@@ -60,12 +60,18 @@ iPhone (Home Screen web app)                         Vercel (Next.js)           
    | `APP_PASSCODE` | something memorable but not guessable |
    | `SESSION_SECRET` | `openssl rand -base64 32` |
    | `INBOX_TOKEN` | `openssl rand -base64 32` |
+   | `HER_NAME` | her first name, for the greeting (kept out of the code because the repo is public) |
 5. **Redeploy**, so the new variables take effect.
 6. **On her iPhone:**
    1. Open the URL in Safari and enter the passcode.
    2. Tap **Share → Add to Home Screen**.
-   3. Open the app from the icon. It asks her name once, for the greeting.
-   4. Tap the settings button (top right) and follow **“Try On” in the Share Sheet**.
+   3. Open the app from the icon. It greets her by `HER_NAME`; it never asks for anything else.
+   4. Open **Setup**: tap the settings button (top right), then press and hold the big
+      **Settings** title (or go to `/admin`). Follow **“Try On” in her Share Sheet**.
+   5. Try a look yourself, then tap **Start fresh** in Setup so she opens an empty dressing room.
+
+   Her Settings page only shows tips for her. Everything technical (Share Sheet URL and token,
+   AI status, Start fresh, Log out) is on the Setup page, which nothing links to.
 
 Keep using it from the Home Screen icon. Safari may clear the storage of a plain website after
 weeks without use, but it doesn't do that for Home Screen apps.
@@ -114,6 +120,8 @@ npm run dev                  # http://localhost:3000
 | `lib/tweaks.ts` | The one-tap tweak buttons: the instruction each one sends, and the name she sees |
 | `lib/engines/` | `gemini.ts` (real), `mock.ts` (free), and a shared interface for adding other engines later |
 | `lib/store.ts` | IndexedDB storage on the phone |
+| `components/HerSettings.tsx` | Her Settings page (`/setup`): Home Screen tip, how to send outfits, a note from you |
+| `app/admin/page.tsx` | Hidden Setup page (`/admin`): Share Sheet setup, AI status, Start fresh, Log out |
 | `app/api/*` | `tryon`, `edit`, `inbox`, `login`/`logout`, `setup-info` |
 | `proxy.ts` | Passcode gate. This is Next 16's name for middleware |
 | `docs/shortcut-setup.md` | Share Sheet Shortcut, step by step |
