@@ -56,6 +56,9 @@ export function useStudio() {
       const people = p.filter((x) => x.kind === "person");
       const savedPerson = getPref("person", "");
       setPersonId(people.find((x) => x.id === savedPerson)?.id ?? people[0]?.id ?? null);
+      // The outfit she last picked stays selected, so reopening the app is one tap from "Try it on".
+      const savedOutfit = getPref("outfit", "");
+      setOutfitId(p.find((x) => x.kind === "outfit" && x.id === savedOutfit)?.id ?? null);
       setHqState(getPref("hq", "0") === "1");
       const savedName = getPref("name", "");
       setNameState(savedName);
@@ -110,6 +113,11 @@ export function useStudio() {
   const selectPerson = useCallback((id: string) => {
     setPersonId(id);
     setPref("person", id);
+  }, []);
+
+  const selectOutfit = useCallback((id: string) => {
+    setOutfitId(id);
+    setPref("outfit", id);
   }, []);
 
   async function run<T>(title: string, backdropId: string | null, fn: (signal: AbortSignal) => Promise<T>) {
@@ -205,7 +213,7 @@ export function useStudio() {
   function onPhotoAdded(photo: Photo) {
     setPhotos((list) => [photo, ...list.filter((p) => p.id !== photo.id)]);
     if (photo.kind === "person") selectPerson(photo.id);
-    else setOutfitId(photo.id);
+    else selectOutfit(photo.id);
   }
 
   async function removePhoto(id: string) {
@@ -224,7 +232,7 @@ export function useStudio() {
     personId,
     outfitId,
     selectPerson,
-    selectOutfit: setOutfitId,
+    selectOutfit,
     notes,
     setNotes,
     hq,

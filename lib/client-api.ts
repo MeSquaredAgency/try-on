@@ -21,10 +21,16 @@ async function readError(res: Response): Promise<ApiError> {
     const json = (await res.json()) as { error?: string; code?: string };
     return new ApiError(json.error ?? `Request failed (${res.status})`, res.status, json.code);
   } catch {
-    return new ApiError(
-      res.status === 413 ? "That image is too large to upload." : `Request failed (${res.status})`,
-      res.status,
-    );
+    // No JSON body: the platform answered instead of the app (e.g. a timeout page).
+    const message =
+      res.status === 413
+        ? "That image is too large to upload."
+        : res.status === 504
+          ? "The stylist took too long this time. Please try again."
+          : res.status >= 500
+            ? "The stylist had a hiccup. Please try again in a moment."
+            : `Something went wrong (${res.status}). Please try again.`;
+    return new ApiError(message, res.status);
   }
 }
 

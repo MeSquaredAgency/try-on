@@ -28,6 +28,25 @@ describe("extractImage", () => {
     expect(out.model).toBe("m");
   });
 
+  it("falls back to the last thought image when no final image is flagged", () => {
+    const out = extractImage(
+      resp({
+        candidates: [
+          {
+            content: {
+              parts: [
+                { inlineData: { mimeType: "image/png", data: Buffer.from("draft").toString("base64") }, thought: true },
+                { inlineData: { mimeType: "image/png", data: png }, thought: true },
+              ],
+            },
+          },
+        ],
+      }),
+      "m",
+    );
+    expect(out.data.toString()).toBe("fake-image");
+  });
+
   it("maps prompt blocks and safety finish reasons to 'blocked'", () => {
     const blocked = () => extractImage(resp({ promptFeedback: { blockReason: "PROHIBITED_CONTENT" } }), "m");
     expect(blocked).toThrowError(EngineError);

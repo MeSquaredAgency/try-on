@@ -35,9 +35,12 @@ export function extractImage(response: GenerateContentResponse, model: string): 
   const candidate = response.candidates?.[0];
   const parts = candidate?.content?.parts ?? [];
   // With "thinking" image models, interim thought images are flagged with
-  // `thought: true`. Take the last non-thought image.
-  const images = parts.filter((p) => p.inlineData?.data && !p.thought);
-  const img = images[images.length - 1]?.inlineData;
+  // `thought: true`. Take the last non-thought image. Google's docs say the last
+  // thinking image is also the final render, so if a response only carries
+  // thought-flagged images, use the last of those rather than failing.
+  const withImage = parts.filter((p) => p.inlineData?.data);
+  const finals = withImage.filter((p) => !p.thought);
+  const img = (finals.length > 0 ? finals : withImage).at(-1)?.inlineData;
   if (img?.data) {
     return { data: Buffer.from(img.data, "base64"), mimeType: img.mimeType ?? "image/png", model };
   }
