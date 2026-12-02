@@ -8,7 +8,7 @@ lets you tweak the result.
    the Share Sheet (see [docs/shortcut-setup.md](docs/shortcut-setup.md)).
 3. **Try it on**: the AI dresses you in that outfit. It keeps your face, hair, body, pose,
    background and lighting.
-4. **Tweak it**: use one-tap chips ("Shorter", "Better fit", "Match the lighting", "Shoes…") or
+4. **Tweak it**: use one-tap chips ("Shorter", "Better fit", "Match the light", "Shoes…") or
    type any change. Each tweak becomes a new version, and you can go back to any version.
 5. **Save**: opens the iOS share sheet, where **Save Image** puts it in Photos.
 
@@ -29,7 +29,7 @@ iPhone (Home Screen web app)                         Vercel (Next.js)           
 ```
 
 - **Image model:** Google's Gemini image models. The default is `gemini-nano-banana-2.1`, and the
-  **High quality** switch uses `gemini-3-pro-image`. One multi-image request sends her photo
+  **Studio quality** switch uses `gemini-3-pro-image`. One multi-image request sends her photo
   (image 1), the outfit (image 2) and a careful prompt (`lib/prompts.ts`). Tweaks send the
   current version plus her original photo as an identity reference, so her face doesn't drift
   over many edits.
@@ -64,7 +64,8 @@ iPhone (Home Screen web app)                         Vercel (Next.js)           
 6. **On her iPhone:**
    1. Open the URL in Safari and enter the passcode.
    2. Tap **Share → Add to Home Screen**.
-   3. Open the app from the icon, tap ⚙, and follow **“Try On” in the Share Sheet**.
+   3. Open the app from the icon. It asks her name once, for the greeting.
+   4. Tap the settings button (top right) and follow **“Try On” in the Share Sheet**.
 
 Keep using it from the Home Screen icon. Safari may clear the storage of a plain website after
 weeks without use, but it doesn't do that for Home Screen apps.
@@ -76,7 +77,7 @@ Prices are per generated image, on Google's paid tier, as of late 2026:
 | Mode | Model | Approx. price |
 | --- | --- | --- |
 | Standard | `gemini-nano-banana-2.1` | ~3–4¢ |
-| High quality | `gemini-3-pro-image` | ~13¢ |
+| Studio quality | `gemini-3-pro-image` | ~13¢ |
 
 Each "Try it on", "Try again" or tweak is one image. Ten a day is roughly $10–40 a month.
 Vercel's Hobby plan and Blob usage should cost nothing at this scale.
@@ -103,8 +104,12 @@ npm run dev                  # http://localhost:3000
 
 | Path | What |
 | --- | --- |
-| `components/Studio.tsx` | Home screen: pick photos, notes, HQ switch, recent looks, generation flow |
-| `components/LookView.tsx` | Result screen: compare slider, versions, try again, save, tweaks |
+| `components/Studio.tsx` | Home screen: greeting, "You" / "The look" cards, note, Studio quality switch, lookbook |
+| `lib/use-studio.ts` | All app state and actions (try on, try again, tweak, versions); the screens only render it |
+| `components/PhotoSheet.tsx` | Bottom sheet for choosing, adding, pasting or importing (Share Sheet inbox) photos |
+| `components/LookView.tsx` | Result screen: hold to see the original, compare slider, versions, save, tweak chips and composer |
+| `app/globals.css` | Design tokens (powder-blue palette, light and dark), glass and shadow utilities |
+| `scripts/make-icons.mjs` | Regenerates the app icon and iOS launch screens (`npm run icons`) |
 | `lib/prompts.ts` | **The prompts.** Tune these to change how faithful or creative results are |
 | `lib/engines/` | `gemini.ts` (real), `mock.ts` (free), and a shared interface for adding other engines later |
 | `lib/store.ts` | IndexedDB storage on the phone |
@@ -115,7 +120,7 @@ npm run dev                  # http://localhost:3000
 ## Known limits
 
 - **Busy prints, logos and text on clothes** can come out slightly off. Try **Closer to the
-  outfit**, **Try again** or **High quality**.
+  outfit**, **Try again** or **Studio quality**.
 - **Face and hair** can shift a little, especially after many tweaks. Use the **Keep my face** or
   **Keep my hair** chips.
 - **Google's safety filters** may refuse some swimwear or lingerie images. The app shows a

@@ -20,15 +20,13 @@ export function StoredImage({
   id,
   alt,
   className,
-  draggable = false,
 }: {
   id: string | null | undefined;
   alt: string;
   className?: string;
-  draggable?: boolean;
 }) {
   const url = useStoredImageUrl(id);
-  if (!url) return <div className={`bg-surface-2 ${className ?? ""}`} aria-label={alt} />;
+  if (!url) return <div className={`skeleton ${className ?? ""}`} aria-label={alt} />;
   // eslint-disable-next-line @next/next/no-img-element -- local blob: URLs
-  return <img src={url} alt={alt} className={className} draggable={draggable} />;
+  return <img src={url} alt={alt} className={className} draggable={false} />;
 }

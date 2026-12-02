@@ -1,7 +1,8 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
+import { CircleAlert, X } from "lucide-react";
 import { useEffect } from "react";
-import { CloseIcon } from "./icons";
 
 export function Toast({ message, onClose }: { message: string | null; onClose: () => void }) {
   useEffect(() => {
@@ -10,15 +11,27 @@ export function Toast({ message, onClose }: { message: string | null; onClose: (
     return () => clearTimeout(t);
   }, [message, onClose]);
 
-  if (!message) return null;
   return (
-    <div className="pt-safe fixed inset-x-0 top-0 z-[60] px-4" role="alert">
-      <div className="mx-auto mt-2 flex max-w-md items-start gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-bg shadow-lg">
-        <p className="flex-1">{message}</p>
-        <button type="button" onClick={onClose} aria-label="Dismiss" className="opacity-70">
-          <CloseIcon width={16} height={16} />
-        </button>
-      </div>
+    <div className="pt-safe pointer-events-none fixed inset-x-0 top-0 z-[70] px-4" aria-live="assertive">
+      <AnimatePresence>
+        {message && (
+          <motion.div
+            key={message}
+            role="alert"
+            initial={{ y: -24, opacity: 0, scale: 0.98 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: -16, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+            className="glass-strong pointer-events-auto mx-auto mt-1 flex max-w-md items-start gap-3 rounded-[22px] px-4 py-3.5 shadow-lift"
+          >
+            <CircleAlert size={20} strokeWidth={1.75} className="mt-px shrink-0 text-accent" />
+            <p className="flex-1 text-[14px] leading-snug text-ink">{message}</p>
+            <button type="button" onClick={onClose} aria-label="Dismiss" className="-m-1.5 p-1.5 text-muted">
+              <X size={18} strokeWidth={1.75} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -5,7 +5,7 @@ support the Web Share Target API: [WebKit bug 194593](https://bugs.webkit.org/sh
 has been open since 2019. The workaround is a small **Shortcut** that uploads the shared image to the
 app’s private inbox. You set it up once, in about 2 minutes.
 
-You need two values, both shown with Copy buttons on the app’s **Setup** page (tap the ⚙ icon):
+You need two values, both shown with Copy buttons on the app’s **Settings** page (the button at the top right of the home screen):
 
 - **URL**: `https://<your-app>.vercel.app/api/inbox`
 - **Token**: the value of `INBOX_TOKEN`

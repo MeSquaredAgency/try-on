@@ -1,30 +1,59 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Powder Blue Atelier: design tokens
+   ------------------------------------------------------------------ */
 :root {
-  --bg: #f6f1ec;
+  --bg: #f3f7fc;
+  --bg-top: #e6effa;
   --surface: #ffffff;
-  --surface-2: #efe8e1;
-  --ink: #1f1a17;
-  --muted: #776b63;
-  --line: #e4dbd2;
-  --accent: #a9503b;
-  --accent-ink: #ffffff;
-  --accent-soft: #f3dfd7;
-  --danger: #b42318;
+  --surface-2: #edf3fa;
+  --glass: rgb(255 255 255 / 0.66);
+  --glass-strong: rgb(255 255 255 / 0.88);
+  --glass-edge: rgb(255 255 255 / 0.7);
+  --ink: #1d2b3f;
+  --ink-soft: #3b4c63;
+  --muted: #66778c;
+  --line: #dce5ef;
+  --pastel: #bfd8ee;
+  --pastel-2: #dceaf7;
+  --peri: #cdd2f2;
+  --accent: #4a729c;
+  --primary: #1d2b3f;
+  --on-primary: #ffffff;
+  --glow: 103 150 199;
+  --shade: 29 54 92;
+  --danger: #b03a55;
+  --sky-a: #d6e7f8;
+  --sky-b: #e2e1f7;
+  --sky-c: #e8f3fb;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #14110f;
-    --surface: #1e1a17;
-    --surface-2: #2a2420;
-    --ink: #f3ede7;
-    --muted: #a89c93;
-    --line: #342d28;
-    --accent: #e0846b;
-    --accent-ink: #1a0f0b;
-    --accent-soft: #3b2620;
-    --danger: #f97066;
+    --bg: #0e1622;
+    --bg-top: #121e30;
+    --surface: #172234;
+    --surface-2: #1d2a3f;
+    --glass: rgb(23 34 52 / 0.62);
+    --glass-strong: rgb(23 34 52 / 0.9);
+    --glass-edge: rgb(255 255 255 / 0.07);
+    --ink: #eaf1f8;
+    --ink-soft: #c8d5e5;
+    --muted: #93a3b8;
+    --line: #26354b;
+    --pastel: #a9c8e8;
+    --pastel-2: #1f324a;
+    --peri: #4b5390;
+    --accent: #a9c8e8;
+    --primary: #bcd6ef;
+    --on-primary: #0e1622;
+    --glow: 120 165 214;
+    --shade: 0 0 0;
+    --danger: #f08ba1;
+    --sky-a: #16283f;
+    --sky-b: #1d1f3d;
+    --sky-c: #11223a;
   }
 }
 
@@ -33,28 +62,52 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-pastel: var(--pastel);
+  --color-pastel-2: var(--pastel-2);
+  --color-peri: var(--peri);
   --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-soft: var(--accent-soft);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
   --color-danger: var(--danger);
-  /* On iPhone these resolve to SF Pro and New York. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
-  --font-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-manrope), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), ui-serif, "New York", Georgia, serif;
 }
 
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
 html {
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
+  color-scheme: light dark;
 }
 
 body {
+  min-height: 100svh;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+}
+
+/* Soft sky behind every screen (fixed layer, since iOS ignores background-attachment: fixed). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 55% at 0% 0%, var(--sky-a) 0%, transparent 70%),
+    radial-gradient(80% 45% at 100% 6%, var(--sky-b) 0%, transparent 65%),
+    radial-gradient(90% 50% at 50% 100%, var(--sky-c) 0%, transparent 70%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 45%);
 }
 
 /* iOS zooms into inputs under 16px; keep them at 16px. */
@@ -64,36 +117,162 @@ select {
   font-size: 16px;
 }
 
-.no-scrollbar {
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+button {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.pt-safe {
-  padding-top: max(env(safe-area-inset-top), 12px);
+::selection {
+  background: var(--pastel);
+  color: var(--ink);
 }
-.pb-safe {
+
+/* ------------------------------------------------------------------
+   Utilities
+   ------------------------------------------------------------------ */
+@utility glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid var(--glass-edge);
+}
+
+@utility glass-strong {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid var(--glass-edge);
+}
+
+@utility eyebrow {
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@utility shadow-soft {
+  box-shadow:
+    0 1px 2px rgb(var(--shade) / 0.05),
+    0 18px 40px -18px rgb(var(--shade) / 0.28);
+}
+
+@utility shadow-lift {
+  box-shadow:
+    0 2px 6px rgb(var(--shade) / 0.06),
+    0 30px 60px -24px rgb(var(--shade) / 0.38);
+}
+
+@utility shadow-glow {
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.12) inset,
+    0 14px 34px -12px rgb(var(--glow) / 0.75);
+}
+
+@utility no-callout {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility pt-safe {
+  padding-top: max(env(safe-area-inset-top), 14px);
+}
+
+@utility pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom), 16px);
 }
 
-@keyframes shimmer {
+@utility fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 28px), transparent 100%);
+}
+
+/* ------------------------------------------------------------------
+   Motion
+   ------------------------------------------------------------------ */
+@keyframes sweep {
   0% {
-    background-position: -200% 0;
+    transform: translateX(-120%) skewX(-12deg);
   }
   100% {
-    background-position: 200% 0;
+    transform: translateX(220%) skewX(-12deg);
   }
 }
-.shimmer {
-  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.35) 50%, transparent 80%);
+
+@keyframes drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.08);
+  }
+}
+
+@keyframes drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-10%, -4%, 0) scale(0.95);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(var(--glow) / 0.55);
+  }
+  60% {
+    box-shadow: 0 0 0 8px rgb(var(--glow) / 0);
+  }
+}
+
+@keyframes skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.animate-sweep {
+  animation: sweep 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+.animate-drift-a {
+  animation: drift-a 14s ease-in-out infinite;
+}
+.animate-drift-b {
+  animation: drift-b 18s ease-in-out infinite;
+}
+.animate-soft-pulse {
+  animation: soft-pulse 2.2s ease-out infinite;
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--pastel-2) 50%, var(--surface-2) 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.6s linear infinite;
+  animation: skeleton 1.6s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shimmer {
+  .animate-sweep,
+  .animate-drift-a,
+  .animate-drift-b,
+  .animate-soft-pulse,
+  .skeleton {
     animation: none;
   }
 }

@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowDownToLine, ChevronLeft, Columns2, Ellipsis, RotateCcw, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { getImage, type Look } from "@/lib/store";
+import type { Tweak } from "@/lib/use-studio";
 import { CompareSlider } from "./CompareSlider";
-import { BackIcon, CompareIcon, RedoIcon, ShareIcon, TrashIcon } from "./icons";
+import { Sheet } from "./Sheet";
 import { StoredImage, useStoredImageUrl } from "./StoredImage";
-import { TweakBar, type Tweak } from "./TweakBar";
+import { TweakChips, TweakComposer, type ComposerHandle } from "./TweakComposer";
 import { VersionStrip } from "./VersionStrip";
+import { Eyebrow, GlassButton, GlassIconButton, PrimaryButton } from "./ui";
 
 interface Props {
   look: Look;
@@ -24,6 +28,11 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
   const afterUrl = useStoredImageUrl(version?.imageId);
   const beforeUrl = useStoredImageUrl(look.personId);
   const [compare, setCompare] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const composer = useRef<ComposerHandle>(null);
   // Keep the current image in memory so Save can call navigator.share()
   // synchronously inside the tap (iOS requires a fresh user gesture).
   const [currentBlob, setCurrentBlob] = useState<{ id: string; blob: Blob } | null>(null);
@@ -44,7 +53,7 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
     const file = new File([blob], name, { type: "image/jpeg" });
     if (navigator.canShare?.({ files: [file] })) {
       navigator.share({ files: [file] }).catch((err: Error) => {
-        if (err.name !== "AbortError") onError("Couldn't open the share sheet. Long-press the image to save it instead.");
+        if (err.name !== "AbortError") onError("Couldn't open the share sheet. Try again in a moment.");
       });
       return;
     }
@@ -55,83 +64,162 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
+  function startHold() {
+    if (compare) return;
+    holdTimer.current = setTimeout(() => setHolding(true), 120);
+  }
+  function endHold() {
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+    setHolding(false);
+  }
+
   if (!version) return null;
   const ratio = version.width && version.height ? version.width / version.height : 3 / 4;
 
   return (
-    <div className="pt-safe pb-safe mx-auto max-w-xl px-4">
-      <header className="mb-3 flex items-center justify-between">
-        <button type="button" onClick={onBack} className="-ml-2 flex items-center gap-0.5 p-2 text-accent">
-          <BackIcon /> <span className="text-[15px]">Back</span>
-        </button>
-        <h1 className="font-serif text-lg">Your look</h1>
-        <button
-          type="button"
-          onClick={() => confirm("Delete this look and all its versions?") && onDelete()}
-          className="-mr-2 p-2 text-muted"
-          aria-label="Delete look"
-        >
-          <TrashIcon />
-        </button>
+    <motion.main
+      className="pt-safe mx-auto max-w-xl px-5 pb-44"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <header className="flex items-center justify-between pb-4 pt-2">
+        <GlassIconButton onClick={onBack} aria-label="Back">
+          <ChevronLeft size={22} strokeWidth={1.7} />
+        </GlassIconButton>
+        <div className="text-center">
+          <Eyebrow>Your look</Eyebrow>
+          <p className="mt-1 font-serif text-[20px] italic leading-none text-ink">
+            Version {look.current + 1}
+            {look.versions.length > 1 && <span className="text-muted"> of {look.versions.length}</span>}
+          </p>
+        </div>
+        <GlassIconButton onClick={() => setMenuOpen(true)} aria-label="More options">
+          <Ellipsis size={20} strokeWidth={1.8} />
+        </GlassIconButton>
       </header>
 
       <div
-        className="relative mx-auto overflow-hidden rounded-3xl bg-surface-2"
-        style={{ aspectRatio: String(ratio), width: `min(100%, calc(62svh * ${ratio.toFixed(4)}))` }}
+        className="no-callout relative mx-auto overflow-hidden rounded-[30px] bg-surface-2 shadow-lift"
+        style={{ aspectRatio: String(ratio), width: `min(100%, calc(52svh * ${ratio.toFixed(4)}))` }}
+        onPointerDown={startHold}
+        onPointerUp={endHold}
+        onPointerLeave={endHold}
+        onPointerCancel={endHold}
+        onContextMenu={(e) => e.preventDefault()}
       >
         {afterUrl &&
           (compare ? (
             <CompareSlider before={beforeUrl} after={afterUrl} alt="Your new look" />
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element -- local blob: URL
-            <img src={afterUrl} alt="Your new look" className="absolute inset-0 h-full w-full object-contain" />
+            <>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.img
+                  key={afterUrl}
+                  src={afterUrl}
+                  alt="Your new look"
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.4 }}
+                />
+              </AnimatePresence>
+              {beforeUrl && (
+                <motion.img
+                  src={beforeUrl}
+                  alt=""
+                  draggable={false}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                  animate={{ opacity: holding ? 1 : 0 }}
+                  transition={{ duration: 0.25 }}
+                />
+              )}
+              <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#1d2b3f] backdrop-blur-md">
+                {holding ? "Original" : "Hold for original"}
+              </span>
+            </>
           ))}
-        <div className="absolute bottom-2 left-2 h-16 w-12 overflow-hidden rounded-lg border-2 border-white/80 shadow">
+
+        <div className="pointer-events-none absolute bottom-3 left-3 h-[72px] w-[54px] overflow-hidden rounded-[14px] border-2 border-white/90 shadow-lift">
           <StoredImage id={look.outfitId} alt="Outfit reference" className="h-full w-full object-cover" />
         </div>
         <button
           type="button"
+          onPointerDown={(e) => e.stopPropagation()}
           onClick={() => setCompare((c) => !c)}
           aria-pressed={compare}
-          className={`absolute bottom-2 right-2 flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium shadow ${
-            compare ? "bg-accent text-accent-ink" : "bg-white/90 text-black"
+          className={`absolute bottom-3 right-3 flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold shadow-lift backdrop-blur-md transition-colors ${
+            compare ? "bg-[#1d2b3f] text-white" : "bg-white/85 text-[#1d2b3f]"
           }`}
         >
-          <CompareIcon width={14} height={14} /> Compare
+          <Columns2 size={15} strokeWidth={1.8} /> Compare
         </button>
       </div>
 
-      <p className="mt-3 text-center text-sm text-muted">
-        Version {look.current + 1} of {look.versions.length} · {version.label}
-      </p>
+      <p className="mt-3 text-center text-[13px] text-muted">{version.label}</p>
 
       <div className="mt-2">
         <VersionStrip versions={look.versions} current={look.current} onSelect={onSelectVersion} />
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={onReroll}
-          disabled={busy}
-          className="flex items-center justify-center gap-2 rounded-full border border-line bg-surface py-3 font-medium active:bg-surface-2 disabled:opacity-50"
-        >
-          <RedoIcon width={18} height={18} /> Try again
-        </button>
-        <button
-          type="button"
-          onClick={save}
-          disabled={!currentBlob}
-          className="flex items-center justify-center gap-2 rounded-full bg-ink py-3 font-medium text-bg disabled:opacity-50"
-        >
-          <ShareIcon width={18} height={18} /> Save
-        </button>
+      <div className="mt-4 grid grid-cols-[auto_1fr] gap-3">
+        <GlassButton onClick={onReroll} disabled={busy} aria-label="Try again">
+          <RotateCcw size={18} strokeWidth={1.8} /> Try again
+        </GlassButton>
+        <PrimaryButton onClick={save} disabled={!currentBlob}>
+          <ArrowDownToLine size={19} strokeWidth={1.8} /> Save to Photos
+        </PrimaryButton>
       </div>
 
-      <div className="mt-6">
-        <h2 className="mb-2 font-serif text-lg">Tweak it</h2>
-        <TweakBar disabled={busy} onTweak={onTweak} />
-      </div>
-    </div>
+      <section className="mt-9">
+        <Eyebrow className="mb-3">Make a tweak</Eyebrow>
+        <TweakChips disabled={busy} onTweak={onTweak} onFill={(text) => composer.current?.fill(text)} />
+        {look.notes && (
+          <p className="mt-4 text-[13px] leading-relaxed text-muted">
+            <span className="font-semibold text-ink-soft">Your note:</span> {look.notes}
+          </p>
+        )}
+      </section>
+
+      <TweakComposer ref={composer} disabled={busy} onTweak={onTweak} />
+
+      <Sheet
+        open={menuOpen}
+        onClose={() => {
+          setMenuOpen(false);
+          setConfirmDelete(false);
+        }}
+        label="Look options"
+      >
+        <div className="space-y-3 pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              save();
+            }}
+            className="flex h-14 w-full items-center gap-3 rounded-[18px] bg-surface px-5 text-[16px] font-semibold text-ink shadow-soft"
+          >
+            <ArrowDownToLine size={19} strokeWidth={1.8} className="text-accent" /> Save to Photos
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!confirmDelete) return setConfirmDelete(true);
+              setMenuOpen(false);
+              onDelete();
+            }}
+            className={`flex h-14 w-full items-center gap-3 rounded-[18px] px-5 text-[16px] font-semibold shadow-soft transition-colors ${
+              confirmDelete ? "bg-danger text-white" : "bg-surface text-danger"
+            }`}
+          >
+            <Trash2 size={19} strokeWidth={1.8} />
+            {confirmDelete ? "Tap again to delete this look" : "Delete this look"}
+          </button>
+        </div>
+      </Sheet>
+    </motion.main>
   );
 }

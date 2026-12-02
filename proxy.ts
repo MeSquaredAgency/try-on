@@ -25,6 +25,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Skip Next internals and public static assets (icons, manifest).
-    "/((?!_next/static|_next/image|favicon.ico|icons/|apple-touch-icon.png|manifest.webmanifest|robots.txt).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icons/|splash/|apple-touch-icon.png|manifest.webmanifest|robots.txt).*)",
   ],
 };
