@@ -111,6 +111,7 @@ npm run dev                  # http://localhost:3000
 | `app/globals.css` | Design tokens (powder-blue palette, light and dark), glass and shadow utilities |
 | `scripts/make-icons.mjs` | Regenerates the app icon and iOS launch screens (`npm run icons`) |
 | `lib/prompts.ts` | **The prompts.** Tune these to change how faithful or creative results are |
+| `lib/tweaks.ts` | The one-tap tweak buttons: the instruction each one sends, and the name she sees |
 | `lib/engines/` | `gemini.ts` (real), `mock.ts` (free), and a shared interface for adding other engines later |
 | `lib/store.ts` | IndexedDB storage on the phone |
 | `app/api/*` | `tryon`, `edit`, `inbox`, `login`/`logout`, `setup-info` |

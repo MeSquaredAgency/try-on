@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import type { Version } from "@/lib/store";
+import { displayVersionLabel } from "@/lib/tweaks";
 import { StoredImage } from "./StoredImage";
 
 export function VersionStrip({
@@ -25,7 +26,7 @@ export function VersionStrip({
             type="button"
             onClick={() => onSelect(i)}
             whileTap={{ scale: 0.94 }}
-            aria-label={`Version ${i + 1}: ${v.label}`}
+            aria-label={`Version ${i + 1}: ${displayVersionLabel(v.label)}`}
             aria-pressed={active}
             className={`no-callout relative h-[68px] w-[52px] shrink-0 overflow-hidden rounded-[14px] shadow-soft transition-[opacity,box-shadow] ${
               active ? "ring-[2.5px] ring-ring ring-offset-2 ring-offset-bg" : "opacity-65"

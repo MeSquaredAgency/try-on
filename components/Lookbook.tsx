@@ -23,24 +23,30 @@ export function Lookbook({ looks, onOpen }: { looks: Look[]; onOpen: (id: string
       <div className="grid grid-cols-2 gap-3.5">
         {looks.map((look, i) => {
           const v = look.versions[look.current];
+          const date = dateFmt.format(look.updatedAt);
+          const count = look.versions.length;
           return (
             <motion.button
               key={look.id}
               type="button"
               onClick={() => onOpen(look.id)}
-              aria-label="Open look"
+              aria-label={`Open look from ${date}${count > 1 ? `, ${count} versions` : ""}`}
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(i, 8) * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               whileTap={{ scale: 0.975 }}
               className="no-callout group text-left"
             >
-              <div className="aspect-[3/4] overflow-hidden rounded-[22px] bg-surface-2 shadow-soft">
+              <div className="relative aspect-[3/4] overflow-hidden rounded-[22px] bg-surface-2 shadow-soft">
                 <StoredImage id={v?.imageId} alt="" className="h-full w-full object-cover" />
+                {/* The outfit it was made from, so similar-looking results are easy to tell apart. */}
+                <span className="absolute bottom-2.5 left-2.5 h-[46px] w-[35px] overflow-hidden rounded-[10px] border-2 border-white/90 bg-surface-2 shadow-soft">
+                  <StoredImage id={look.outfitId} alt="" className="h-full w-full object-cover" />
+                </span>
               </div>
               <p className="mt-2 px-1 text-[12px] text-muted">
-                {dateFmt.format(look.updatedAt)}
-                {look.versions.length > 1 && ` · ${look.versions.length} versions`}
+                {date}
+                {count > 1 && ` · ${count} versions`}
               </p>
             </motion.button>
           );

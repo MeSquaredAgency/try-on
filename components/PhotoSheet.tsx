@@ -34,7 +34,7 @@ const COPY = {
     title: "The look",
     add: "Choose photo",
     tip: "Screenshots from Instagram, TikTok or shops work beautifully.",
-    saved: "Saved looks",
+    saved: "Saved outfits",
   },
 } as const;
 
@@ -218,7 +218,7 @@ export function PhotoSheet(props: Props) {
                         type="button"
                         onClick={() => onRemove(p.id)}
                         aria-label="Remove photo"
-                        className="absolute -right-1.5 -top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-danger text-white shadow-soft"
+                        className="absolute -right-1.5 -top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-danger text-on-danger shadow-soft"
                       >
                         <X size={16} strokeWidth={2.25} />
                       </button>

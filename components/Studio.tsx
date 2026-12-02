@@ -67,7 +67,7 @@ export function Studio() {
           <header className="flex items-start justify-between gap-4 pt-3">
             <div className="min-w-0">
               <Eyebrow className="min-h-[13px]">{now ? longDate.format(now) : ""}</Eyebrow>
-              <h1 className="mt-2.5 font-serif text-[42px] leading-[0.95] tracking-[-0.01em] text-ink">
+              <h1 className="mt-2.5 break-words font-serif text-[42px] leading-[0.95] tracking-[-0.01em] text-ink">
                 {now && s.name ? (
                   <>
                     {greetingFor(now)},
