@@ -29,7 +29,7 @@ export function BusyOverlay({
   }, []);
   const caption = CAPTIONS[Math.min(CAPTIONS.length - 1, Math.floor(seconds / 4.5))];
   // Eases toward ~95% so it always feels like it's moving, never "done" early.
-  const progress = 0.95 * (1 - Math.exp(-seconds / 11));
+  const progress = 0.08 + 0.87 * (1 - Math.exp(-seconds / 11));
 
   return (
     <motion.div
@@ -79,12 +79,15 @@ export function BusyOverlay({
           </AnimatePresence>
         </div>
 
-        <div className="mt-7 h-[3px] w-48 overflow-hidden rounded-full bg-ink/10">
+        <div className="mt-7 h-1 w-52 overflow-hidden rounded-full bg-ink/10">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-pastel to-accent"
+            className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-pastel to-ring"
+            initial={{ width: "8%" }}
             animate={{ width: `${Math.round(progress * 100)}%` }}
             transition={{ duration: 1, ease: "linear" }}
-          />
+          >
+            <span className="animate-sweep absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/70 to-transparent" />
+          </motion.div>
         </div>
         <p className="mt-3 text-[12px] tabular-nums text-muted">Usually 10–30 seconds</p>
 

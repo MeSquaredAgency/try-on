@@ -41,7 +41,7 @@ export function Sheet({ open, onClose, title, action, label, children }: SheetPr
             onClick={onClose}
           />
           <motion.div
-            className="glass-strong pb-safe absolute inset-x-0 bottom-0 mx-auto flex max-h-[88svh] max-w-xl flex-col rounded-t-[32px] shadow-lift"
+            className="glass-strong absolute inset-x-0 bottom-0 mx-auto flex max-h-[88svh] max-w-xl flex-col rounded-t-[32px] shadow-lift"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
@@ -67,7 +67,9 @@ export function Sheet({ open, onClose, title, action, label, children }: SheetPr
                 </div>
               )}
             </div>
-            <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-4 pt-3">{children}</div>
+            <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-[calc(max(env(safe-area-inset-bottom),16px)+16px)] pt-3">
+              {children}
+            </div>
           </motion.div>
         </div>
       )}

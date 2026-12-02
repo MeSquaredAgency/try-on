@@ -29,13 +29,12 @@ export function NamePrompt({ open, onDone }: { open: boolean; onDone: (name: str
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
             aria-label="Welcome"
           >
+            <span aria-hidden className="absolute left-1/2 top-2.5 h-1.5 w-10 -translate-x-1/2 rounded-full bg-ink/15" />
             <p className="flex items-center gap-2 text-accent">
               <Spark size={12} /> <span className="eyebrow !text-accent">Welcome</span>
             </p>
-            <h2 className="mt-3 font-serif text-[38px] leading-[1.02] text-ink">
-              Your dressing room
-              <br />
-              <span className="italic">is ready.</span>
+            <h2 className="mt-3 text-balance font-serif text-[clamp(32px,9.5vw,40px)] leading-[1.02] text-ink">
+              Let&rsquo;s get you <span className="italic">dressed.</span>
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-muted">What should we call you?</p>
             <input
@@ -48,7 +47,7 @@ export function NamePrompt({ open, onDone }: { open: boolean; onDone: (name: str
               enterKeyHint="done"
               placeholder="Your first name"
               aria-label="Your first name"
-              className="mt-3 h-14 w-full rounded-[18px] border border-line bg-surface px-5 text-[17px] text-ink outline-none placeholder:text-muted/70 focus:border-accent"
+              className="raised mt-3 h-14 w-full rounded-[18px] px-5 text-[17px] text-ink outline-none placeholder:text-muted/70 focus:border-accent"
             />
             <PrimaryButton type="submit" disabled={!name.trim()} className="mt-5 w-full">
               Continue

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Check, ChevronLeft, Copy, LogOut, Share, SquarePlus } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Copy, LogOut, Pencil, Share, SquarePlus } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { getPref, setPref } from "@/lib/store";
 import { Eyebrow, HangerIcon } from "@/components/ui";
@@ -21,7 +21,7 @@ interface Info {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-8">
-      <Eyebrow className="mb-2.5 px-1">{title}</Eyebrow>
+      <Eyebrow className="mb-2.5">{title}</Eyebrow>
       <div className="glass overflow-hidden rounded-[24px] shadow-soft">{children}</div>
     </section>
   );
@@ -33,7 +33,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
     <div className="flex items-center gap-3 border-t border-line px-5 py-3.5 first:border-t-0">
       <div className="min-w-0 flex-1">
         <p className="text-[12px] font-semibold text-muted">{label}</p>
-        <p className="mt-0.5 break-all font-mono text-[13px] leading-snug text-ink">{value}</p>
+        <p className="mt-0.5 truncate [font-family:ui-monospace,SFMono-Regular,Menlo,monospace] text-[13px] leading-snug text-ink">{value}</p>
       </div>
       <motion.button
         type="button"
@@ -48,7 +48,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
           }
         }}
         className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${
-          copied ? "bg-accent text-white" : "bg-pastel-2 text-accent"
+          copied ? "bg-ring text-white" : "bg-pastel-2 text-accent"
         }`}
       >
         {copied ? <Check size={14} strokeWidth={2.4} /> : <Copy size={14} strokeWidth={2} />}
@@ -140,6 +140,7 @@ export default function SetupPage() {
             autoCapitalize="words"
             className="min-w-0 flex-1 bg-transparent text-right text-[16px] text-ink outline-none placeholder:text-muted/70"
           />
+          <Pencil size={15} strokeWidth={1.8} className="shrink-0 text-muted" />
         </label>
       </Group>
 
@@ -157,14 +158,14 @@ export default function SetupPage() {
       </Group>
 
       <section className="mt-8">
-        <Eyebrow className="mb-2.5 px-1">Share Sheet shortcut</Eyebrow>
+        <Eyebrow className="mb-2.5">Share Sheet shortcut</Eyebrow>
         <div className="glass rounded-[24px] px-5 py-5 shadow-soft">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-primary text-on-primary">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-pastel-2 text-accent">
               <HangerIcon size={22} strokeWidth={1.6} />
             </span>
             <div>
-              <p className="font-serif text-[22px] leading-tight text-ink">“Try On” in the Share Sheet</p>
+              <p className="text-[16px] font-semibold leading-tight text-ink">“Try On” in the Share Sheet</p>
               <p className="text-[13px] text-muted">Send any image straight here · 2-minute setup</p>
             </div>
           </div>
@@ -182,7 +183,12 @@ export default function SetupPage() {
               <CopyRow label="URL" value={info.inboxUrl} />
               <CopyRow label="Token" value={info.inboxToken} />
             </div>
-            <ol className="glass mt-3 overflow-hidden rounded-[24px] shadow-soft">
+            <details className="group mt-3">
+              <summary className="glass flex cursor-pointer list-none items-center justify-between rounded-[24px] px-5 py-4 text-[15px] font-semibold text-ink shadow-soft group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
+                Set it up · 6 quick steps
+                <ChevronDown size={18} strokeWidth={1.8} className="text-muted transition-transform group-open:rotate-180" />
+              </summary>
+            <ol className="glass overflow-hidden rounded-b-[24px] border-t-0 shadow-soft">
               <Step n={1}>
                 Open the <b>Shortcuts</b> app and tap <b>+</b>. Name it <b>Try On</b>.
               </Step>
@@ -207,7 +213,8 @@ export default function SetupPage() {
                 Add <b>Show Notification</b>: <b>Sent to Try On ✓</b>
               </Step>
             </ol>
-            <p className="mt-3 px-1 text-[13px] leading-relaxed text-muted">
+            </details>
+            <p className="mt-3 text-[13px] leading-relaxed text-muted">
               Instagram and TikTok usually share a link, not the picture. Take a screenshot, tap its preview, then
               Share → <b className="text-ink-soft">Try On</b>.
             </p>
@@ -215,7 +222,7 @@ export default function SetupPage() {
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={sendTest}
-              className="glass mt-4 h-12 w-full rounded-full text-[15px] font-semibold text-accent shadow-soft"
+              className="raised mt-4 h-12 w-full rounded-full text-[15px] font-semibold text-accent shadow-soft"
             >
               Send a test image
             </motion.button>
@@ -225,8 +232,13 @@ export default function SetupPage() {
       </section>
 
       {info && (
-        <Group title="About">
-          <div className="space-y-1 px-5 py-4 text-[13px] leading-relaxed text-muted">
+        <Group title="Account">
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              Advanced
+              <ChevronDown size={18} strokeWidth={1.8} className="text-muted transition-transform group-open:rotate-180" />
+            </summary>
+          <div className="space-y-1 px-5 pb-4 text-[13px] leading-relaxed text-muted">
             <p>
               Stylist: {info.aiReady ? "ready" : "missing GEMINI_API_KEY"} ·{" "}
               {info.engine === "mock" ? "test mode" : info.model}
@@ -234,6 +246,7 @@ export default function SetupPage() {
             <p>Studio quality: {info.hqModel}</p>
             <p>Daily limit: {info.dailyLimit} images</p>
           </div>
+          </details>
           <button
             type="button"
             className="flex w-full items-center gap-2.5 border-t border-line px-5 py-4 text-[15px] font-semibold text-danger"

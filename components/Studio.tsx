@@ -138,7 +138,12 @@ export function Studio() {
                     value={s.notes}
                     onChange={(e) => s.setNotes(e.target.value)}
                     onBlur={() => !s.notes.trim() && setNoteOpen(false)}
-                    rows={2}
+                    rows={1}
+                    onInput={(e) => {
+                      const el = e.currentTarget;
+                      el.style.height = "auto";
+                      el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
+                    }}
                     maxLength={500}
                     placeholder="e.g. just the dress, keep my sneakers"
                     className="w-full resize-none bg-transparent text-[16px] leading-snug text-ink outline-none placeholder:text-muted/70"
@@ -172,7 +177,7 @@ export function Studio() {
               </span>
               <span className="flex-1">
                 <span className="block text-[15px] font-semibold text-ink">Studio quality</span>
-                <span className="block text-[13px] text-muted">Finer detail · slower · ~4× cost</span>
+                <span className="block text-[13px] text-muted">Finer detail, a little slower</span>
               </span>
               <Switch checked={s.hq} onChange={s.setHq} label="Studio quality" />
             </div>
@@ -180,7 +185,7 @@ export function Studio() {
 
           <Lookbook looks={s.looks} onOpen={s.openLook} />
 
-          <div className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-bg via-bg/90 to-transparent px-5 pt-12">
+          <div className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-[linear-gradient(to_top,var(--bg)_62%,transparent)] px-5 pt-9">
             <PrimaryButton
               onClick={s.generate}
               disabled={!ready || Boolean(s.busy)}

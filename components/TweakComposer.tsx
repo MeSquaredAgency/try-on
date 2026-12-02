@@ -39,14 +39,14 @@ const CHIPS: Chip[] = [
   { label: "Longer", icon: MoveVertical, instruction: "Make the hem a little longer" },
   { label: "No bag", icon: ShoppingBag, instruction: "Remove the bag and any bag straps" },
   { label: "Brighten", icon: Sun, instruction: "Brighten the photo slightly and make it look crisp, like a good phone photo" },
-  { label: "Shoes…", icon: Footprints, fill: "Change the shoes to " },
-  { label: "Colour…", icon: Palette, fill: "Change the colour of the " },
-  { label: "Background…", icon: MountainSnow, fill: "Change the background to " },
+  { label: "Shoes", icon: Footprints, fill: "Change the shoes to " },
+  { label: "Colour", icon: Palette, fill: "Change the colour of the " },
+  { label: "Background", icon: MountainSnow, fill: "Change the background to " },
 ];
 
 export function TweakChips({ disabled, onTweak, onFill }: { disabled: boolean; onTweak: (t: Tweak) => void; onFill: (text: string) => void }) {
   return (
-    <div className="fade-x no-scrollbar -mx-5 flex gap-2.5 overflow-x-auto px-5 py-1">
+    <div className="fade-r no-scrollbar -mx-5 flex scroll-px-5 gap-2.5 overflow-x-auto px-5 py-1.5">
       {CHIPS.map((chip) => {
         const Icon = chip.icon;
         return (
@@ -58,7 +58,7 @@ export function TweakChips({ disabled, onTweak, onFill }: { disabled: boolean; o
             onClick={() =>
               chip.fill ? onFill(chip.fill) : chip.instruction && onTweak({ instruction: chip.instruction, withOutfit: Boolean(chip.withOutfit) })
             }
-            className="glass flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-3.5 pr-4 text-[14px] font-semibold text-ink shadow-soft disabled:opacity-50"
+            className="raised flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-3.5 pr-4 text-[14px] font-semibold text-ink shadow-soft disabled:opacity-50"
           >
             <Icon size={16} strokeWidth={1.75} className="text-accent" />
             {chip.label}
@@ -110,9 +110,9 @@ export const TweakComposer = forwardRef<ComposerHandle, { disabled: boolean; onT
     }
 
     return (
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-bg via-bg/85 to-transparent px-4 pt-6">
+      <div className="mt-4">
         <form
-          className="glass-strong mx-auto flex max-w-xl items-end gap-1.5 rounded-[28px] p-1.5 shadow-lift"
+          className="raised flex items-end gap-1.5 rounded-[28px] p-1.5 shadow-soft"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -125,7 +125,7 @@ export const TweakComposer = forwardRef<ComposerHandle, { disabled: boolean; onT
             aria-label={withOutfit ? "Outfit photo will be sent with your tweak" : "Also send the outfit photo"}
             title="Use the outfit photo as a reference"
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
-              withOutfit ? "bg-pastel text-[#1d2b3f]" : "text-muted"
+              withOutfit ? "bg-pastel-2 text-accent ring-1 ring-ring" : "text-muted"
             }`}
           >
             <HangerIcon size={21} strokeWidth={1.6} />
@@ -155,11 +155,14 @@ export const TweakComposer = forwardRef<ComposerHandle, { disabled: boolean; onT
             whileTap={{ scale: 0.9 }}
             disabled={disabled || !text.trim()}
             aria-label="Apply tweak"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary transition-opacity disabled:opacity-30"
+            className="bg-primary-grad flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-on-primary transition-colors disabled:bg-none disabled:bg-[var(--disabled-bg)] disabled:text-[var(--disabled-fg)]"
           >
             <ArrowUp size={20} strokeWidth={2.2} />
           </motion.button>
         </form>
+        <p className="mt-2 px-2 text-[12px] leading-snug text-muted">
+          {withOutfit ? "The outfit photo will be sent along as a reference." : "Tip: tap the hanger to send the outfit photo too."}
+        </p>
       </div>
     );
   },

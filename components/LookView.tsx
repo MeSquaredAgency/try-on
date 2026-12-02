@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowDownToLine, ChevronLeft, Columns2, Ellipsis, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowDownToLine, ChevronLeft, Columns2, Ellipsis, PenLine, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getImage, type Look } from "@/lib/store";
 import type { Tweak } from "@/lib/use-studio";
@@ -29,6 +29,7 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
   const beforeUrl = useStoredImageUrl(look.personId);
   const [compare, setCompare] = useState(false);
   const [holding, setHolding] = useState(false);
+  const [showHint, setShowHint] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -36,6 +37,11 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
   // Keep the current image in memory so Save can call navigator.share()
   // synchronously inside the tap (iOS requires a fresh user gesture).
   const [currentBlob, setCurrentBlob] = useState<{ id: string; blob: Blob } | null>(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => setShowHint(false), 3200);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     if (!version) return;
@@ -78,7 +84,7 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
 
   return (
     <motion.main
-      className="pt-safe mx-auto max-w-xl px-5 pb-44"
+      className="pt-safe pb-safe mx-auto max-w-xl px-5"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -101,7 +107,7 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
 
       <div
         className="no-callout relative mx-auto overflow-hidden rounded-[30px] bg-surface-2 shadow-lift"
-        style={{ aspectRatio: String(ratio), width: `min(100%, calc(52svh * ${ratio.toFixed(4)}))` }}
+        style={{ aspectRatio: String(ratio), width: `min(100%, calc(62svh * ${ratio.toFixed(4)}))` }}
         onPointerDown={startHold}
         onPointerUp={endHold}
         onPointerLeave={endHold}
@@ -136,15 +142,28 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
                   transition={{ duration: 0.25 }}
                 />
               )}
-              <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#1d2b3f] backdrop-blur-md">
-                {holding ? "Original" : "Hold for original"}
-              </span>
+              <AnimatePresence>
+                {(holding || showHint) && (
+                  <motion.span
+                    key={holding ? "orig" : "hint"}
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#1d2b3f] backdrop-blur-md"
+                  >
+                    {holding ? "Original" : "Hold to see original"}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </>
           ))}
 
-        <div className="pointer-events-none absolute bottom-3 left-3 h-[72px] w-[54px] overflow-hidden rounded-[14px] border-2 border-white/90 shadow-lift">
-          <StoredImage id={look.outfitId} alt="Outfit reference" className="h-full w-full object-cover" />
-        </div>
+        {!compare && (
+          <div className="pointer-events-none absolute bottom-3 left-3 h-[58px] w-[44px] overflow-hidden rounded-[12px] border-2 border-white/90 shadow-lift">
+            <StoredImage id={look.outfitId} alt="Outfit reference" className="h-full w-full object-cover" />
+          </div>
+        )}
         <button
           type="button"
           onPointerDown={(e) => e.stopPropagation()}
@@ -159,6 +178,12 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
       </div>
 
       <p className="mt-3 text-center text-[13px] text-muted">{version.label}</p>
+      {look.notes && (
+        <p className="mx-auto mt-2 flex w-fit max-w-full items-center gap-1.5 rounded-full bg-pastel-2 px-3 py-1 text-[12px] text-ink-soft">
+          <PenLine size={12} strokeWidth={2} className="shrink-0 text-accent" />
+          <span className="truncate">{look.notes}</span>
+        </p>
+      )}
 
       <div className="mt-2">
         <VersionStrip versions={look.versions} current={look.current} onSelect={onSelectVersion} />
@@ -168,22 +193,19 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
         <GlassButton onClick={onReroll} disabled={busy} aria-label="Try again">
           <RotateCcw size={18} strokeWidth={1.8} /> Try again
         </GlassButton>
-        <PrimaryButton onClick={save} disabled={!currentBlob}>
-          <ArrowDownToLine size={19} strokeWidth={1.8} /> Save to Photos
+        <PrimaryButton onClick={save} disabled={!currentBlob} aria-label="Save to Photos">
+          <ArrowDownToLine size={19} strokeWidth={1.9} />
+          <span>
+            Save<span className="max-[380px]:hidden"> to Photos</span>
+          </span>
         </PrimaryButton>
       </div>
 
-      <section className="mt-9">
+      <section className="mt-9 pb-6">
         <Eyebrow className="mb-3">Make a tweak</Eyebrow>
         <TweakChips disabled={busy} onTweak={onTweak} onFill={(text) => composer.current?.fill(text)} />
-        {look.notes && (
-          <p className="mt-4 text-[13px] leading-relaxed text-muted">
-            <span className="font-semibold text-ink-soft">Your note:</span> {look.notes}
-          </p>
-        )}
+        <TweakComposer ref={composer} disabled={busy} onTweak={onTweak} />
       </section>
-
-      <TweakComposer ref={composer} disabled={busy} onTweak={onTweak} />
 
       <Sheet
         open={menuOpen}
@@ -200,7 +222,7 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
               setMenuOpen(false);
               save();
             }}
-            className="flex h-14 w-full items-center gap-3 rounded-[18px] bg-surface px-5 text-[16px] font-semibold text-ink shadow-soft"
+            className="raised flex h-14 w-full items-center gap-3 rounded-[18px] px-5 text-[16px] font-semibold text-ink shadow-soft"
           >
             <ArrowDownToLine size={19} strokeWidth={1.8} className="text-accent" /> Save to Photos
           </button>
@@ -212,7 +234,7 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
               onDelete();
             }}
             className={`flex h-14 w-full items-center gap-3 rounded-[18px] px-5 text-[16px] font-semibold shadow-soft transition-colors ${
-              confirmDelete ? "bg-danger text-white" : "bg-surface text-danger"
+              confirmDelete ? "bg-danger text-white" : "raised text-danger"
             }`}
           >
             <Trash2 size={19} strokeWidth={1.8} />

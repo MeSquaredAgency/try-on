@@ -4,8 +4,8 @@
    Powder Blue Atelier: design tokens
    ------------------------------------------------------------------ */
 :root {
-  --bg: #f3f7fc;
-  --bg-top: #e6effa;
+  --bg: #edf3fb;
+  --bg-top: #e1ecf9;
   --surface: #ffffff;
   --surface-2: #edf3fa;
   --glass: rgb(255 255 255 / 0.66);
@@ -13,14 +13,21 @@
   --glass-edge: rgb(255 255 255 / 0.7);
   --ink: #1d2b3f;
   --ink-soft: #3b4c63;
-  --muted: #66778c;
+  --muted: #52637a;
   --line: #dce5ef;
   --pastel: #bfd8ee;
   --pastel-2: #dceaf7;
   --peri: #cdd2f2;
   --accent: #4a729c;
   --primary: #1d2b3f;
-  --on-primary: #ffffff;
+  --on-primary: #1d2b3f;
+  --primary-a: #a6c8ec;
+  --primary-b: #c8d4f4;
+  --ring: #7fa7d6;
+  --raised: #ffffff;
+  --raised-edge: rgb(29 43 63 / 0.07);
+  --disabled-bg: #d8e4f1;
+  --disabled-fg: #7f95ae;
   --glow: 103 150 199;
   --shade: 29 54 92;
   --danger: #b03a55;
@@ -48,6 +55,13 @@
     --accent: #a9c8e8;
     --primary: #bcd6ef;
     --on-primary: #0e1622;
+    --primary-a: #a9c8e8;
+    --primary-b: #c0c7ef;
+    --ring: #8fb6e0;
+    --raised: #22324a;
+    --raised-edge: rgb(188 214 239 / 0.14);
+    --disabled-bg: #22324a;
+    --disabled-fg: #6f839c;
     --glow: 120 165 214;
     --shade: 0 0 0;
     --danger: #f08ba1;
@@ -72,6 +86,11 @@
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-danger: var(--danger);
+  --color-ring: var(--ring);
+  --color-raised: var(--raised);
+  --shadow-soft: 0 1px 2px rgb(var(--shade) / 0.05), 0 18px 40px -18px rgb(var(--shade) / 0.28);
+  --shadow-lift: 0 2px 6px rgb(var(--shade) / 0.06), 0 30px 60px -24px rgb(var(--shade) / 0.38);
+  --shadow-glow: 0 12px 30px -12px rgb(var(--glow) / 0.8);
   --font-sans: var(--font-manrope), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-serif: var(--font-cormorant), ui-serif, "New York", Georgia, serif;
 }
@@ -154,24 +173,6 @@ button {
   color: var(--muted);
 }
 
-@utility shadow-soft {
-  box-shadow:
-    0 1px 2px rgb(var(--shade) / 0.05),
-    0 18px 40px -18px rgb(var(--shade) / 0.28);
-}
-
-@utility shadow-lift {
-  box-shadow:
-    0 2px 6px rgb(var(--shade) / 0.06),
-    0 30px 60px -24px rgb(var(--shade) / 0.38);
-}
-
-@utility shadow-glow {
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.12) inset,
-    0 14px 34px -12px rgb(var(--glow) / 0.75);
-}
-
 @utility no-callout {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -191,6 +192,20 @@ button {
 
 @utility pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom), 16px);
+}
+
+@utility fade-r {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent 100%);
+}
+
+@utility raised {
+  background: var(--raised);
+  border: 1px solid var(--raised-edge);
+}
+
+@utility bg-primary-grad {
+  background-image: linear-gradient(135deg, var(--primary-a) 0%, var(--primary-b) 100%);
 }
 
 @utility fade-x {

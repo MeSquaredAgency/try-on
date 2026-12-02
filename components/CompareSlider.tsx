@@ -58,10 +58,10 @@ export function CompareSlider({ before, after, alt }: { before: string | null; a
         </div>
       </div>
       <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#1d2b3f] backdrop-blur-md">
-        Original
+        Before
       </span>
       <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#1d2b3f] backdrop-blur-md">
-        New
+        After
       </span>
     </div>
   );

@@ -15,7 +15,8 @@ export function VersionStrip({
 }) {
   if (versions.length < 2) return null;
   return (
-    <div className="no-scrollbar -mx-5 flex justify-start gap-2.5 overflow-x-auto px-5 py-2">
+    <div className="no-scrollbar -mx-5 overflow-x-auto px-5 py-2.5">
+      <div className="mx-auto flex w-max gap-3">
       {versions.map((v, i) => {
         const active = i === current;
         return (
@@ -27,16 +28,17 @@ export function VersionStrip({
             aria-label={`Version ${i + 1}: ${v.label}`}
             aria-pressed={active}
             className={`no-callout relative h-[68px] w-[52px] shrink-0 overflow-hidden rounded-[14px] shadow-soft transition-[opacity,box-shadow] ${
-              active ? "ring-[2.5px] ring-accent ring-offset-2 ring-offset-bg" : "opacity-70"
+              active ? "ring-[2.5px] ring-ring ring-offset-2 ring-offset-bg" : "opacity-65"
             }`}
           >
             <StoredImage id={v.imageId} alt="" className="h-full w-full object-cover" />
-            <span className="absolute bottom-1 left-1 rounded-md bg-white/85 px-1 text-[10px] font-bold leading-[14px] text-[#1d2b3f]">
+            <span className="absolute bottom-1 left-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white/90 px-1 text-[11px] font-semibold text-[#1d2b3f]">
               {i + 1}
             </span>
           </motion.button>
         );
       })}
+      </div>
     </div>
   );
 }

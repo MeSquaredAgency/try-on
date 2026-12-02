@@ -8,7 +8,7 @@ import { addPhoto, type Photo, type PhotoKind } from "@/lib/store";
 import type { Inbox } from "@/lib/use-inbox";
 import { Sheet } from "./Sheet";
 import { StoredImage } from "./StoredImage";
-import { Eyebrow } from "./ui";
+import { Eyebrow, PrimaryButton } from "./ui";
 
 interface Props {
   kind: PhotoKind;
@@ -32,7 +32,7 @@ const COPY = {
   },
   outfit: {
     title: "The look",
-    add: "Choose a photo",
+    add: "Choose photo",
     tip: "Screenshots from Instagram, TikTok or shops work beautifully.",
     saved: "Saved looks",
   },
@@ -118,16 +118,14 @@ export function PhotoSheet(props: Props) {
       <p className="-mt-1 mb-5 text-[14px] leading-relaxed text-muted">{copy.tip}</p>
 
       <div className={`grid gap-3 ${kind === "outfit" ? "grid-cols-[1fr_auto]" : "grid-cols-1"}`}>
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.98 }}
+        <PrimaryButton
           disabled={adding}
           onClick={() => fileRef.current?.click()}
-          className="flex h-[60px] items-center justify-center gap-2.5 rounded-[20px] bg-primary px-5 text-[15px] font-semibold text-on-primary shadow-glow disabled:opacity-60"
+          className="h-[58px] rounded-[20px] px-5 text-[15px]"
         >
           <ImagePlus size={20} strokeWidth={1.75} />
           {adding ? "Adding…" : copy.add}
-        </motion.button>
+        </PrimaryButton>
         {kind === "outfit" && (
           <motion.button
             type="button"
@@ -135,7 +133,7 @@ export function PhotoSheet(props: Props) {
             disabled={adding}
             onClick={paste}
             aria-label="Paste image"
-            className="flex h-[60px] items-center justify-center gap-2 rounded-[20px] bg-surface px-5 text-[15px] font-semibold text-ink shadow-soft"
+            className="raised flex h-[58px] items-center justify-center gap-2 whitespace-nowrap rounded-[20px] px-5 text-[15px] font-semibold text-ink shadow-soft"
           >
             <ClipboardPaste size={20} strokeWidth={1.75} />
             Paste
@@ -156,7 +154,7 @@ export function PhotoSheet(props: Props) {
                   onClick={() => pickInboxItem(item.id)}
                   disabled={inbox.working !== null}
                   aria-label={`Use this ${kind === "person" ? "as your photo" : "outfit"}`}
-                  className="block aspect-[3/4] w-full overflow-hidden rounded-[18px] bg-surface-2 shadow-soft ring-2 ring-pastel"
+                  className="block aspect-[3/4] w-full overflow-hidden rounded-[18px] bg-surface-2 shadow-soft ring-2 ring-ring/60"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- authenticated API image */}
                   <img src={`/api/inbox?id=${encodeURIComponent(item.id)}`} alt="" className="h-full w-full object-cover" />
@@ -167,7 +165,7 @@ export function PhotoSheet(props: Props) {
                   type="button"
                   onClick={() => inbox.discard(item)}
                   aria-label="Discard"
-                  className="absolute -right-1.5 -top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-surface text-muted shadow-soft"
+                  className="raised absolute -right-1.5 -top-1.5 flex h-7 w-7 items-center justify-center rounded-full text-muted shadow-soft"
                 >
                   <X size={14} strokeWidth={2} />
                 </button>
@@ -205,13 +203,13 @@ export function PhotoSheet(props: Props) {
                       aria-pressed={selected}
                       aria-label={kind === "person" ? "Use this photo of you" : "Use this outfit"}
                       className={`no-callout block aspect-[3/4] w-full overflow-hidden rounded-[18px] bg-surface-2 shadow-soft transition-[box-shadow] ${
-                        selected ? "ring-[3px] ring-accent ring-offset-[3px] ring-offset-[var(--glass-strong)]" : ""
+                        selected ? "ring-[3px] ring-ring ring-offset-[3px] ring-offset-surface" : ""
                       }`}
                     >
                       <StoredImage id={p.id} alt="" className="h-full w-full object-cover" />
                     </motion.button>
                     {selected && !editing && (
-                      <span className="pointer-events-none absolute bottom-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-white shadow">
+                      <span className="pointer-events-none absolute bottom-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-ring text-white shadow">
                         <Check size={14} strokeWidth={2.5} />
                       </span>
                     )}

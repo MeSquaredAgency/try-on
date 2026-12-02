@@ -19,7 +19,7 @@ export function Switch({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative h-[31px] w-[51px] shrink-0 rounded-full p-[2px] transition-colors duration-300 ${
-        checked ? "bg-accent" : "bg-ink/12"
+        checked ? "bg-ring" : "bg-ink/12"
       }`}
     >
       <motion.span

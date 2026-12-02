@@ -56,7 +56,7 @@ export default function LoginPage() {
         <img src="/icons/icon-192.png" alt="" className="mx-auto h-[88px] w-[88px] rounded-[24px] shadow-lift" />
         <p className="mt-8 flex items-center justify-center gap-2 text-accent">
           <Spark size={10} />
-          <span className="eyebrow !text-accent">Your personal dressing room</span>
+          <span className="eyebrow whitespace-nowrap !text-accent max-[360px]:!tracking-[0.1em]">Your personal dressing room</span>
           <Spark size={10} />
         </p>
         <h1 className="mt-3 font-serif text-[58px] leading-none tracking-[-0.01em] text-ink">{APP_NAME}</h1>
@@ -80,7 +80,7 @@ export default function LoginPage() {
               whileTap={{ scale: 0.92 }}
               disabled={busy || !passcode}
               aria-label="Enter"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-glow transition-opacity disabled:opacity-40"
+              className="bg-primary-grad flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-on-primary shadow-glow transition-colors disabled:bg-none disabled:bg-[var(--disabled-bg)] disabled:text-[var(--disabled-fg)] disabled:shadow-none"
             >
               {busy ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />

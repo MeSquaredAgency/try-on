@@ -15,7 +15,7 @@ export function PrimaryButton({ className = "", children, ...props }: ButtonProp
       type="button"
       whileTap={props.disabled ? undefined : press}
       transition={spring}
-      className={`flex h-14 items-center justify-center gap-2 rounded-full bg-primary px-6 text-[16px] font-semibold tracking-[0.01em] text-on-primary shadow-glow transition-[background,color,box-shadow,opacity] disabled:bg-surface-2 disabled:text-muted disabled:shadow-none ${className}`}
+      className={`bg-primary-grad flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[16px] font-bold tracking-[0.01em] text-on-primary shadow-glow ring-1 ring-inset ring-white/45 transition-[color,box-shadow,opacity] disabled:bg-none disabled:bg-[var(--disabled-bg)] disabled:text-[var(--disabled-fg)] disabled:shadow-none disabled:ring-0 ${className}`}
       {...props}
     >
       {children}
@@ -30,7 +30,7 @@ export function GlassButton({ className = "", children, ...props }: ButtonProps)
       type="button"
       whileTap={props.disabled ? undefined : press}
       transition={spring}
-      className={`glass flex h-14 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold text-ink shadow-soft disabled:opacity-50 ${className}`}
+      className={`raised flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[15px] font-semibold text-ink shadow-soft disabled:opacity-50 ${className}`}
       {...props}
     >
       {children}

@@ -54,6 +54,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${cormorant.variable} ${manrope.variable} h-full antialiased`}>
       <body className="min-h-full">
         <Providers>{children}</Providers>
+        {/* Keeps scrolled content from running under the status bar in the installed app. */}
+        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-bg/85 backdrop-blur-xl" />
       </body>
     </html>
   );

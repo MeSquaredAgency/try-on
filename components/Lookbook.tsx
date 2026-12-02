@@ -11,12 +11,12 @@ export function Lookbook({ looks, onOpen }: { looks: Look[]; onOpen: (id: string
   if (looks.length === 0) return null;
   return (
     <section className="mt-10">
-      <div className="mb-4 flex items-end justify-between">
+      <div className="mb-4 flex items-baseline justify-between">
         <div>
           <Eyebrow>Your lookbook</Eyebrow>
           <h2 className="mt-1 font-serif text-[30px] leading-none text-ink">Recent looks</h2>
         </div>
-        <span className="pb-1 text-[13px] text-muted">
+        <span className="text-[13px] text-muted">
           {looks.length} {looks.length === 1 ? "look" : "looks"}
         </span>
       </div>
@@ -38,9 +38,9 @@ export function Lookbook({ looks, onOpen }: { looks: Look[]; onOpen: (id: string
               <div className="aspect-[3/4] overflow-hidden rounded-[22px] bg-surface-2 shadow-soft">
                 <StoredImage id={v?.imageId} alt="" className="h-full w-full object-cover" />
               </div>
-              <p className="mt-2 flex items-center justify-between px-1 text-[12px] text-muted">
-                <span>{dateFmt.format(look.updatedAt)}</span>
-                {look.versions.length > 1 && <span>{look.versions.length} versions</span>}
+              <p className="mt-2 px-1 text-[12px] text-muted">
+                {dateFmt.format(look.updatedAt)}
+                {look.versions.length > 1 && ` · ${look.versions.length} versions`}
               </p>
             </motion.button>
           );
