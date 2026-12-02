@@ -3,6 +3,9 @@
 
 export const APP_NAME = "Try On";
 
+/** What the home screen calls her: "Good afternoon, Darling". */
+export const PET_NAME = "Darling";
+
 export interface SplashScreen {
   file: string;
   w: number; // CSS device width (portrait)
