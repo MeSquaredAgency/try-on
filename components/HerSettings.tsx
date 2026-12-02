@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { Heart, LockKeyhole, Share, SquarePlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +11,7 @@ import { HangerIcon, Spark } from "./ui";
  * Her Settings: only what helps her use the app. Everything technical lives on
  * the Setup page (/admin), which opens with a long-press on the "Settings" title.
  */
-export function HerSettings({ herName }: { herName: string }) {
+export function HerSettings() {
   const router = useRouter();
   const [installed, setInstalled] = useState<boolean | null>(null);
   const [inboxReady, setInboxReady] = useState(false);
@@ -81,9 +82,23 @@ export function HerSettings({ herName }: { herName: string }) {
 
       <p className="mt-12 flex items-center justify-center gap-2 text-center font-serif text-[19px] italic text-ink-soft">
         <Spark size={11} className="text-accent" />
-        Made with love, just for {herName || "you"}
+        Made with love, just for you oun p’pon
         <Spark size={11} className="text-accent" />
       </p>
+
+      {/* A little easter egg: far enough down that she only finds it by scrolling past the end. */}
+      <motion.p
+        className="mt-[78svh] text-center font-serif text-[22px] italic leading-snug text-ink-soft"
+        initial={{ opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.9 }}
+        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+      >
+        never forget how beautiful you are....
+        <br />
+        srey sa’at hz
+        <Heart size={14} strokeWidth={0} fill="currentColor" className="mx-auto mt-3 block text-accent" aria-hidden />
+      </motion.p>
     </main>
   );
 }
