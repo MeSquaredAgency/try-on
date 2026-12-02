@@ -12,6 +12,13 @@ describe("buildTryOnPrompt", () => {
     expect(p).not.toMatch(/Extra instructions/);
   });
 
+  it("puts her face first and rules out the other person's", () => {
+    const p = buildTryOnPrompt();
+    expect(p).toMatch(/Her face matters most/);
+    expect(p).toMatch(/Do not slim, smooth, lighten, beautify/);
+    expect(p).toMatch(/Any person in Image 2 is someone else/);
+  });
+
   it("appends cleaned, length-capped notes", () => {
     const p = buildTryOnPrompt("  tuck   the top\n in  " + "x".repeat(1000));
     expect(p).toMatch(/Extra instructions from the client: tuck the top in/);
@@ -23,7 +30,7 @@ describe("buildTryOnPrompt", () => {
 describe("buildEditPrompt", () => {
   it("numbers reference images in attachment order", () => {
     const both = buildEditPrompt({ instruction: "shorter hem", hasPersonRef: true, hasOutfitRef: true });
-    expect(both).toMatch(/Image 2 is an earlier photo of the same person/);
+    expect(both).toMatch(/Image 2 is a close-up of the same person's head/);
     expect(both).toMatch(/Image 3 is the outfit she wants/);
     expect(both).toMatch(/Make only this change to Image 1: "shorter hem"/);
 

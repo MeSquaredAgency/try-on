@@ -1,4 +1,6 @@
 import { ApiError, GoogleGenAI, type GenerateContentResponse, type Part } from "@google/genai";
+import sharp from "sharp";
+import { FACE_PROMPT, parseFaceBox } from "@/lib/face";
 import { buildEditPrompt, buildTryOnPrompt } from "@/lib/prompts";
 import {
   EngineError,
@@ -14,6 +16,10 @@ import {
 // often. Check https://ai.google.dev/gemini-api/docs/models when updating.
 export const DEFAULT_MODEL = "gemini-nano-banana-2.1"; // "Nano Banana 2.1" (about 3-4¢ per 1K image)
 export const DEFAULT_HQ_MODEL = "gemini-3-pro-image"; // "Nano Banana Pro" (about 13¢ per image)
+// A fast model that reads images and answers in text, used to find her face.
+export const DEFAULT_VISION_MODEL = "gemini-3.5-flash";
+// 2K keeps a small face in a full-length photo detailed enough to stay hers.
+export const DEFAULT_IMAGE_SIZE = "2K";
 
 function modelFor(quality: Quality | undefined): string {
   return quality === "hq"
@@ -96,7 +102,7 @@ export function createGeminiEngine(apiKey: string): ImageEngine {
           responseModalities: ["IMAGE"],
           imageConfig: {
             ...(aspectRatio ? { aspectRatio } : {}),
-            imageSize: process.env.GEMINI_IMAGE_SIZE || "1K",
+            imageSize: process.env.GEMINI_IMAGE_SIZE || DEFAULT_IMAGE_SIZE,
           },
         },
       });
@@ -125,6 +131,25 @@ export function createGeminiEngine(apiKey: string): ImageEngine {
         }),
       });
       return run(parts, req.quality, req.aspectRatio);
+    },
+    async detectFace(image: ImageData) {
+      const model = process.env.GEMINI_VISION_MODEL || DEFAULT_VISION_MODEL;
+      try {
+        // A smaller copy is plenty to find a face, and quicker to send.
+        const small = await sharp(image.data)
+          .resize({ width: 1024, height: 1024, fit: "inside", withoutEnlargement: true })
+          .jpeg({ quality: 85 })
+          .toBuffer();
+        const response = await ai.models.generateContent({
+          model,
+          contents: [{ role: "user", parts: [imagePart({ data: small, mimeType: "image/jpeg" }), { text: FACE_PROMPT }] }],
+          config: { responseMimeType: "application/json" },
+        });
+        return parseFaceBox(response.text);
+      } catch (err) {
+        console.warn(`[face] detection failed (${model}):`, err instanceof Error ? err.message : err);
+        return null;
+      }
     },
   };
 }

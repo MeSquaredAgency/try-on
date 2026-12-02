@@ -1,3 +1,5 @@
+import type { FaceBox } from "@/lib/face";
+
 export type ImageData = { data: Buffer; mimeType: string };
 
 export type Quality = "standard" | "hq";
@@ -14,7 +16,7 @@ export interface TryOnRequest {
 export interface EditRequest {
   image: ImageData;
   instruction: string;
-  /** Original photo of her, sent only as an identity reference. */
+  /** A close-up of her head from her original photo, sent only as an identity reference. */
   person?: ImageData;
   /** Outfit reference, sent when the tweak is about matching the outfit. */
   outfit?: ImageData;
@@ -30,6 +32,8 @@ export interface ImageEngine {
   name: string;
   tryOn(req: TryOnRequest): Promise<EngineResult>;
   edit(req: EditRequest): Promise<EngineResult>;
+  /** Where the main person's face is, if the engine can tell (see lib/face.ts). */
+  detectFace?(image: ImageData): Promise<FaceBox | null>;
 }
 
 export type EngineErrorCode = "blocked" | "no_image" | "rate_limited" | "config" | "upstream";

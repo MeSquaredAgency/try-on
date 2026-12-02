@@ -53,7 +53,13 @@ export function TweakChips({ disabled, onTweak, onFill }: { disabled: boolean; o
               chip.fill
                 ? onFill(chip.fill)
                 : chip.instruction &&
-                  onTweak({ instruction: chip.instruction, label: chip.label, withOutfit: Boolean(chip.withOutfit) })
+                  onTweak({
+                    instruction: chip.instruction,
+                    label: chip.label,
+                    withOutfit: Boolean(chip.withOutfit),
+                    preset: chip.preset,
+                    restoreFace: chip.restoreFace,
+                  })
             }
             className="raised flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-3.5 pr-4 text-[14px] font-semibold text-ink shadow-soft disabled:opacity-50"
           >

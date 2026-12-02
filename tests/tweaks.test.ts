@@ -21,7 +21,9 @@ describe("tweakVersionLabel", () => {
 describe("displayVersionLabel", () => {
   it("shows old instruction-named versions by their button label", () => {
     for (const preset of TWEAK_PRESETS.filter((p) => p.instruction)) {
-      expect(displayVersionLabel(legacyLabel(preset.instruction!))).toBe(preset.label);
+      for (const text of [preset.instruction!, ...(preset.legacy ?? [])]) {
+        expect(displayVersionLabel(legacyLabel(text))).toBe(preset.label);
+      }
     }
   });
 

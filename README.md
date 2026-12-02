@@ -77,14 +77,16 @@ weeks without use, but it doesn't do that for Home Screen apps.
 
 ## Costs
 
-Prices are per generated image, on Google's paid tier, as of late 2026:
+Prices are per generated image at the default 2K size, on Google's paid tier, as of late 2026:
 
 | Mode | Model | Approx. price |
 | --- | --- | --- |
-| Standard | `gemini-nano-banana-2.1` | ~3–4¢ |
+| Standard | `gemini-nano-banana-2.1` | ~5¢ |
 | Studio quality | `gemini-3-pro-image` | ~13¢ |
+| Finding her face (each try-on or tweak) | `gemini-3.5-flash` | well under 1¢ |
 
-Each "Try it on", "Try again" or tweak is one image. Ten a day is roughly $10–40 a month.
+Each "Try it on", "Try again" or tweak is one image. **Keep my face** is free (no image is made).
+Ten a day is roughly $15–40 a month.
 Vercel's Hobby plan and Blob usage should cost nothing at this scale.
 
 ## Local development
@@ -145,8 +147,13 @@ passcode-protected `/api/backup` route.
 
 - **Busy prints, logos and text on clothes** can come out slightly off. Try **Closer to the
   outfit**, **Try again** or **Studio quality**.
-- **Face and hair** can shift a little, especially after many tweaks. Use the **Keep my face** or
-  **Keep my hair** chips.
+- **Her face.** Image models redraw the whole picture, so a small face in a full-length photo can
+  come back as someone slightly different. After every try-on (and outfit-only tweaks), the server
+  finds her face in her photo and in the result, checks the head is in the same place, aligns
+  them on the head and blends her real face back in (`lib/face.ts`). If the pose or framing
+  changed, the result is left as the AI made it; **Keep my face** tries again. Tweaks only ever
+  see a close-up of her head, never her whole original photo, so they can't copy her old outfit
+  back. The log line shows `face=restored` (or why not). `FACE_RESTORE=off` turns it off.
 - **Google's safety filters** may refuse some swimwear or lingerie images. The app shows a
   friendly message instead of an error.
 - **Model IDs change.** If you see "model wasn't found", update `GEMINI_IMAGE_MODEL` from

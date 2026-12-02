@@ -2,6 +2,7 @@ import { errorResponse, imageResponse, logGeneration } from "@/lib/api";
 import { isAuthed, unauthorized } from "@/lib/auth";
 import { getEngine } from "@/lib/engines";
 import { nearestAspectRatio } from "@/lib/prompts";
+import { findFace, keepHerFace } from "@/lib/face";
 import { takeGeneration } from "@/lib/rate-limit";
 import { BadInputError, formFile, normalizeImage, toJpeg } from "@/lib/server-image";
 
@@ -30,13 +31,19 @@ export async function POST(request: Request) {
 
     const engine = getEngine();
     const aspectRatio = nearestAspectRatio(person.width, person.height);
-    const result = await engine.tryOn({ person, outfit, notes, quality, aspectRatio });
-    const jpeg = await toJpeg(result);
+    // Find her face while the try-on is being made, then blend her real face back in.
+    const [result, personFace] = await Promise.all([
+      engine.tryOn({ person, outfit, notes, quality, aspectRatio }),
+      findFace(engine, person),
+    ]);
+    const kept = await keepHerFace(engine, person, personFace, result);
+    const jpeg = await toJpeg(kept.image);
     logGeneration("tryon", {
       ok: "yes",
       model: result.model,
       quality,
       aspect: aspectRatio,
+      face: kept.face,
       ms: Date.now() - started,
       kb: Math.round(jpeg.length / 1024),
       usage: `${quota.used}/${quota.limit}`,

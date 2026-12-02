@@ -34,6 +34,9 @@ interface Info {
   model: string;
   hqModel: string;
   dailyLimit: number;
+  imageSize: string;
+  faceRestore: boolean;
+  visionModel: string;
 }
 
 function CopyRow({ label, value }: { label: string; value: string }) {
@@ -219,6 +222,12 @@ export default function AdminPage() {
             />
             <StatusRow label="Standard" value={info.engine === "mock" ? "mock" : info.model} />
             <StatusRow label="Studio quality" value={info.engine === "mock" ? "mock" : info.hqModel} />
+            <StatusRow label="Image size" value={info.imageSize} />
+            <StatusRow
+              label="Keep her face"
+              ok={info.faceRestore}
+              value={info.faceRestore ? `On · ${info.engine === "mock" ? "mock" : info.visionModel}` : "Off (FACE_RESTORE=off)"}
+            />
             <StatusRow label="Daily limit" value={`${info.dailyLimit} images`} />
           </>
         )}

@@ -27,6 +27,9 @@ export interface Tweak {
   /** The tweak button she tapped, used as the version's name. Free-text tweaks have none. */
   label?: string;
   withOutfit: boolean;
+  preset?: "keep-face";
+  /** Put her real face back afterwards (outfit-only tweaks). */
+  restoreFace?: boolean;
 }
 
 export type Busy = { title: string; backdropId: string | null; controller: AbortController };
@@ -207,7 +210,10 @@ export function useStudio() {
         t.withOutfit ? getImage(look.outfitId) : Promise.resolve(undefined),
       ]);
       if (!image) throw new Error("Couldn't load this version.");
-      const result = await editImage({ image, instruction: t.instruction, person, outfit, hq }, signal);
+      const result = await editImage(
+        { image, instruction: t.instruction, person, outfit, hq, preset: t.preset, restoreFace: t.restoreFace },
+        signal,
+      );
       await addVersion(look, await makeVersion(result.blob, "edit", tweakVersionLabel(t.instruction, t.label), result.model));
     });
   }
