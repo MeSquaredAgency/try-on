@@ -1,4 +1,4 @@
-import { errorResponse, imageResponse } from "@/lib/api";
+import { errorResponse, imageResponse, logGeneration } from "@/lib/api";
 import { isAuthed, unauthorized } from "@/lib/auth";
 import { getEngine } from "@/lib/engines";
 import { nearestAspectRatio } from "@/lib/prompts";
@@ -9,6 +9,7 @@ export const maxDuration = 120;
 
 export async function POST(request: Request) {
   if (!(await isAuthed(request))) return unauthorized();
+  const started = Date.now();
   try {
     const form = await request.formData();
     const personFile = formFile(form, "person");
@@ -28,19 +29,24 @@ export async function POST(request: Request) {
     }
 
     const engine = getEngine();
-    const result = await engine.tryOn({
-      person,
-      outfit,
-      notes,
+    const aspectRatio = nearestAspectRatio(person.width, person.height);
+    const result = await engine.tryOn({ person, outfit, notes, quality, aspectRatio });
+    const jpeg = await toJpeg(result);
+    logGeneration("tryon", {
+      ok: "yes",
+      model: result.model,
       quality,
-      aspectRatio: nearestAspectRatio(person.width, person.height),
+      aspect: aspectRatio,
+      ms: Date.now() - started,
+      kb: Math.round(jpeg.length / 1024),
+      usage: `${quota.used}/${quota.limit}`,
     });
-    return imageResponse(await toJpeg(result), {
+    return imageResponse(jpeg, {
       "x-engine": engine.name,
       "x-model": result.model,
       "x-usage": `${quota.used}/${quota.limit}`,
     });
   } catch (err) {
-    return errorResponse(err, "tryon");
+    return errorResponse(err, `tryon ms=${Date.now() - started}`);
   }
 }
