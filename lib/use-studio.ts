@@ -39,8 +39,6 @@ export function useStudio() {
   const [outfitId, setOutfitId] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [hq, setHqState] = useState(false);
-  const [name, setNameState] = useState("");
-  const [askName, setAskName] = useState(false);
   const [openLookId, setOpenLookId] = useState<string | null>(null);
   const [busy, setBusy] = useState<Busy | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -60,9 +58,6 @@ export function useStudio() {
       const savedOutfit = getPref("outfit", "");
       setOutfitId(p.find((x) => x.kind === "outfit" && x.id === savedOutfit)?.id ?? null);
       setHqState(getPref("hq", "0") === "1");
-      const savedName = getPref("name", "");
-      setNameState(savedName);
-      setAskName(!savedName && getPref("nameAsked", "0") !== "1");
       setLoaded(true);
     });
   }, []);
@@ -100,14 +95,6 @@ export function useStudio() {
   const setHq = useCallback((value: boolean) => {
     setHqState(value);
     setPref("hq", value ? "1" : "0");
-  }, []);
-
-  const saveName = useCallback((value: string) => {
-    const clean = value.trim().slice(0, 40);
-    setNameState(clean);
-    setPref("name", clean);
-    setPref("nameAsked", "1");
-    setAskName(false);
   }, []);
 
   const selectPerson = useCallback((id: string) => {
@@ -237,9 +224,6 @@ export function useStudio() {
     setNotes,
     hq,
     setHq,
-    name,
-    askName,
-    saveName,
     openLook,
     closeLook,
     openLookData: looks.find((l) => l.id === openLookId) ?? null,

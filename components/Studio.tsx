@@ -9,7 +9,6 @@ import { useStudio } from "@/lib/use-studio";
 import { BusyOverlay } from "./BusyOverlay";
 import { LookView } from "./LookView";
 import { Lookbook } from "./Lookbook";
-import { NamePrompt } from "./NamePrompt";
 import { PhotoCard } from "./PhotoCard";
 import { PhotoSheet } from "./PhotoSheet";
 import { Switch } from "./Switch";
@@ -26,7 +25,8 @@ function greetingFor(date: Date) {
 
 const longDate = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
 
-export function Studio() {
+/** The home screen. `herName` comes from the server (HER_NAME), so the app never has to ask. */
+export function Studio({ herName }: { herName: string }) {
   const s = useStudio();
   const inbox = useInbox();
   const [sheet, setSheet] = useState<"person" | "outfit" | null>(null);
@@ -43,7 +43,6 @@ export function Studio() {
       <AnimatePresence>
         {s.busy && <BusyOverlay title={s.busy.title} backdropId={s.busy.backdropId} onCancel={s.cancelBusy} />}
       </AnimatePresence>
-      <NamePrompt open={s.loaded && s.askName && !look} onDone={s.saveName} />
 
       {look ? (
         <LookView
@@ -68,11 +67,12 @@ export function Studio() {
             <div className="min-w-0">
               <Eyebrow className="min-h-[13px]">{now ? longDate.format(now) : ""}</Eyebrow>
               <h1 className="mt-2.5 break-words font-serif text-[42px] leading-[0.95] tracking-[-0.01em] text-ink">
-                {now && s.name ? (
+                {herName ? (
                   <>
-                    {greetingFor(now)},
+                    {/* The greeting depends on her clock, so it appears once the app has loaded. */}
+                    <span className={now ? undefined : "invisible"}>{now ? greetingFor(now) : "Hello"},</span>
                     <br />
-                    <span className="italic">{s.name}</span>
+                    <span className="italic">{herName}</span>
                   </>
                 ) : (
                   <>

@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Check, ChevronDown, ChevronLeft, Copy, LogOut, Pencil, Share, SquarePlus } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Copy, LogOut, Share, SquarePlus } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { getPref, setPref } from "@/lib/store";
 import { Eyebrow, HangerIcon } from "@/components/ui";
 
 interface Info {
@@ -71,16 +70,12 @@ function Step({ n, children }: { n: number; children: ReactNode }) {
 
 export default function SetupPage() {
   const [info, setInfo] = useState<Info | null>(null);
-  const [name, setName] = useState<string | null>(null);
   const [test, setTest] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/setup-info", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data: Info | null) => {
-        setInfo(data);
-        setName(getPref("name", ""));
-      })
+      .then((data: Info | null) => setInfo(data))
       .catch(() => setInfo(null));
   }, []);
 
@@ -124,25 +119,6 @@ export default function SetupPage() {
         </Link>
       </header>
       <h1 className="mt-3 font-serif text-[44px] leading-none text-ink">Settings</h1>
-
-      <Group title="You">
-        <label className="flex items-center gap-3 px-5 py-4">
-          <span className="w-16 text-[15px] font-semibold text-ink">Name</span>
-          <input
-            value={name ?? ""}
-            onChange={(e) => {
-              setName(e.target.value);
-              setPref("name", e.target.value.trim().slice(0, 40));
-              setPref("nameAsked", "1");
-            }}
-            maxLength={40}
-            placeholder="What should we call you?"
-            autoCapitalize="words"
-            className="min-w-0 flex-1 bg-transparent text-right text-[16px] text-ink outline-none placeholder:text-muted/70"
-          />
-          <Pencil size={15} strokeWidth={1.8} className="shrink-0 text-muted" />
-        </label>
-      </Group>
 
       <Group title="Add to your Home Screen">
         <div className="flex items-start gap-4 px-5 py-4">

@@ -60,11 +60,12 @@ iPhone (Home Screen web app)                         Vercel (Next.js)           
    | `APP_PASSCODE` | something memorable but not guessable |
    | `SESSION_SECRET` | `openssl rand -base64 32` |
    | `INBOX_TOKEN` | `openssl rand -base64 32` |
+   | `HER_NAME` | her first name, for the greeting (kept out of the code because the repo is public) |
 5. **Redeploy**, so the new variables take effect.
 6. **On her iPhone:**
    1. Open the URL in Safari and enter the passcode.
    2. Tap **Share → Add to Home Screen**.
-   3. Open the app from the icon. It asks her name once, for the greeting.
+   3. Open the app from the icon. It greets her by `HER_NAME`; it never asks for anything else.
    4. Tap the settings button (top right) and follow **“Try On” in the Share Sheet**.
 
 Keep using it from the Home Screen icon. Safari may clear the storage of a plain website after
