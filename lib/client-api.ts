@@ -64,7 +64,15 @@ export function tryOn(
 }
 
 export function editImage(
-  args: { image: Blob; instruction: string; person?: Blob; outfit?: Blob; hq?: boolean },
+  args: {
+    image: Blob;
+    instruction: string;
+    person?: Blob;
+    outfit?: Blob;
+    hq?: boolean;
+    preset?: string;
+    restoreFace?: boolean;
+  },
   signal?: AbortSignal,
 ) {
   const form = new FormData();
@@ -73,6 +81,8 @@ export function editImage(
   if (args.person) form.append("person", args.person, "person.jpg");
   if (args.outfit) form.append("outfit", args.outfit, "outfit.jpg");
   form.append("quality", args.hq ? "hq" : "standard");
+  if (args.preset) form.append("preset", args.preset);
+  if (args.restoreFace) form.append("restore", "1");
   return postImage("/api/edit", form, signal);
 }
 

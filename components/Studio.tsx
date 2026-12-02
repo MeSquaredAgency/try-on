@@ -16,6 +16,8 @@ import { Toast } from "./Toast";
 import { PET_NAME } from "@/lib/brand";
 import { PrimaryButton, Spark } from "./ui";
 
+const countLabel = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 function greetingFor(date: Date) {
   const h = date.getHours();
   if (h < 5) return "Hello";
@@ -84,6 +86,40 @@ export function Studio() {
           <p className="mt-4 max-w-[30ch] text-[15px] leading-relaxed text-muted">
             Find a look you love. You&rsquo;ll wear it better than any model.
           </p>
+
+          <AnimatePresence>
+            {s.restorable && (
+              <motion.section
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                className="glass mt-6 rounded-[24px] px-5 pb-4 pt-5 shadow-soft"
+                aria-label="Bring back your looks"
+              >
+                <p className="flex items-center gap-1.5 text-accent">
+                  <Spark size={10} /> <span className="eyebrow !text-accent">Welcome back</span>
+                </p>
+                <p className="mt-2 font-serif text-[26px] leading-tight text-ink">Your looks are safe.</p>
+                <p className="mt-1 text-[14px] leading-relaxed text-muted">
+                  Bring back your {countLabel(s.restorable.looks, "look")} and {countLabel(s.restorable.photos, "photo")} to
+                  this iPhone.
+                </p>
+                <div className="mt-4 flex items-center gap-2">
+                  <PrimaryButton onClick={s.restore} disabled={s.restoring} className="h-12 flex-1 text-[15px]">
+                    {s.restoring ? "Bringing them back…" : "Bring them back"}
+                  </PrimaryButton>
+                  <button
+                    type="button"
+                    onClick={s.dismissRestore}
+                    disabled={s.restoring}
+                    className="px-4 py-3 text-[14px] font-semibold text-muted"
+                  >
+                    Not now
+                  </button>
+                </div>
+              </motion.section>
+            )}
+          </AnimatePresence>
 
           <div className="relative mt-7 grid grid-cols-2 gap-3.5">
             <PhotoCard kind="person" photoId={s.personId} onClick={() => setSheet("person")} />

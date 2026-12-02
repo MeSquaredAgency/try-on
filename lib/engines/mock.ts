@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { parseFaceBox } from "@/lib/face";
 import type { EditRequest, EngineResult, ImageEngine, TryOnRequest } from "./types";
 
 // A free stand-in engine for building and testing the UI (ENGINE=mock).
@@ -50,6 +51,10 @@ export function createMockEngine(): ImageEngine {
         .jpeg({ quality: 88 })
         .toBuffer();
       return { data, mimeType: "image/jpeg", model: "mock" };
+    },
+    // For local testing of face restore: MOCK_FACE_BOX="ymin,xmin,ymax,xmax" (0-1000).
+    async detectFace() {
+      return parseFaceBox(process.env.MOCK_FACE_BOX ? `[${process.env.MOCK_FACE_BOX}]` : undefined);
     },
   };
 }

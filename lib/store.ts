@@ -143,6 +143,12 @@ export function setPref(key: string, value: string): void {
   }
 }
 
+/** Replace the photo and look lists (used when restoring from the backup). */
+export async function replaceLists(photos: Photo[], looks: Look[]): Promise<void> {
+  await set("photos", photos, kv());
+  await set("looks", looks, kv());
+}
+
 /** Remove every photo, look and preference on this phone ("Start fresh" in Setup). */
 export async function clearEverything(): Promise<void> {
   for (const pending of urlCache.values()) {

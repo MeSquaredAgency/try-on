@@ -77,14 +77,16 @@ weeks without use, but it doesn't do that for Home Screen apps.
 
 ## Costs
 
-Prices are per generated image, on Google's paid tier, as of late 2026:
+Prices are per generated image at the default 2K size, on Google's paid tier, as of late 2026:
 
 | Mode | Model | Approx. price |
 | --- | --- | --- |
-| Standard | `gemini-nano-banana-2.1` | ~3–4¢ |
+| Standard | `gemini-nano-banana-2.1` | ~5¢ |
 | Studio quality | `gemini-3-pro-image` | ~13¢ |
+| Finding her face (each try-on or tweak) | `gemini-3.5-flash` | well under 1¢ |
 
-Each "Try it on", "Try again" or tweak is one image. Ten a day is roughly $10–40 a month.
+Each "Try it on", "Try again" or tweak is one image. **Keep my face** is free (no image is made).
+Ten a day is roughly $15–40 a month.
 Vercel's Hobby plan and Blob usage should cost nothing at this scale.
 
 ## Local development
@@ -119,18 +121,39 @@ npm run dev                  # http://localhost:3000
 | `lib/tweaks.ts` | The one-tap tweak buttons: the instruction each one sends, and the name she sees |
 | `lib/engines/` | `gemini.ts` (real), `mock.ts` (free), and a shared interface for adding other engines later |
 | `lib/store.ts` | IndexedDB storage on the phone |
+| `lib/backup.ts`, `lib/backup-merge.ts` | Her private backup: automatic merge-upload after each change, and restore on a new phone |
 | `components/HerSettings.tsx` | Her Settings page (`/setup`): Home Screen tip, how to send outfits, a note from you |
 | `app/admin/page.tsx` | Hidden Setup page (`/admin`): Share Sheet setup, AI status, Start fresh, Log out |
-| `app/api/*` | `tryon`, `edit`, `inbox`, `login`/`logout`, `setup-info` |
+| `app/api/*` | `tryon`, `edit`, `inbox`, `backup`, `login`/`logout`, `setup-info` |
 | `proxy.ts` | Passcode gate. This is Next 16's name for middleware |
 | `docs/shortcut-setup.md` | Share Sheet Shortcut, step by step |
+
+## Her backup
+
+Her photos and looks live on her iPhone, and a private copy is kept in the project's Vercel Blob
+store (`backup/` in the same store as the Share Sheet inbox). It's only readable through the
+passcode-protected `/api/backup` route.
+
+- **Automatic.** A couple of seconds after any change, the phone merges its photos and looks into
+  the backup, uploading only images the backup doesn't have yet.
+- **Merges, never overwrites.** The backup keeps looks added on another phone. A look deleted on
+  her phone is deleted from the backup too. A second phone with nothing on it can't wipe the
+  backup.
+- **New iPhone:** when the app opens empty and a backup exists, the home screen offers *Bring
+  them back*. Setup also has **Back up now** and **Restore to this phone**.
+- **Start fresh** (in Setup) clears the phone and the backup, so test looks don't come back.
 
 ## Known limits
 
 - **Busy prints, logos and text on clothes** can come out slightly off. Try **Closer to the
   outfit**, **Try again** or **Studio quality**.
-- **Face and hair** can shift a little, especially after many tweaks. Use the **Keep my face** or
-  **Keep my hair** chips.
+- **Her face.** Image models redraw the whole picture, so a small face in a full-length photo can
+  come back as someone slightly different. After every try-on (and outfit-only tweaks), the server
+  finds her face in her photo and in the result, checks the head is in the same place, aligns
+  them on the head and blends her real face back in (`lib/face.ts`). If the pose or framing
+  changed, the result is left as the AI made it; **Keep my face** tries again. Tweaks only ever
+  see a close-up of her head, never her whole original photo, so they can't copy her old outfit
+  back. The log line shows `face=restored` (or why not). `FACE_RESTORE=off` turns it off.
 - **Google's safety filters** may refuse some swimwear or lingerie images. The app shows a
   friendly message instead of an error.
 - **Model IDs change.** If you see "model wasn't found", update `GEMINI_IMAGE_MODEL` from

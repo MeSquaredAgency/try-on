@@ -18,7 +18,9 @@ export function buildTryOnPrompt(notes?: string): string {
     "",
     "Keep everything else from Image 1 exactly the same: her face and facial features, expression, identity, hair, skin tone, body shape and proportions, pose, hands, background, lighting direction and colour, camera angle, framing, depth of field and photo quality. Only the clothing should change. If Image 2 does not show part of the outfit (for example shoes), keep what she already has unless it clearly clashes.",
     "",
-    "Ignore everything in Image 2 that is not the outfit: the model's face, body, hair and pose, the background, and any captions, usernames, buttons, price tags, watermarks or other app interface elements.",
+    "Her face matters most. It must stay exactly hers: the same face shape, jawline, eyes, eyebrows, nose, lips, skin tone and texture, makeup and expression. Do not slim, smooth, lighten, beautify or otherwise change her face.",
+    "",
+    "Ignore everything in Image 2 that is not the outfit. Any person in Image 2 is someone else: never use their face, skin, hair, body or pose. Also ignore the background and any captions, usernames, buttons, price tags, watermarks or other app interface elements.",
     "",
     "Return one photorealistic image with the same framing and aspect ratio as Image 1.",
     extra ? `\nExtra instructions from the client: ${extra}` : "",
@@ -39,7 +41,7 @@ export function buildEditPrompt({ instruction, hasPersonRef, hasOutfitRef }: Edi
   let n = 2;
   if (hasPersonRef) {
     lines.push(
-      `Image ${n} is an earlier photo of the same person. Use it only as a reference to keep her face, hair and identity accurate. Do not copy its clothing, pose or background.`,
+      `Image ${n} is a close-up of the same person's head from her original photo. Use it only as a reference to keep her face, hair and identity accurate.`,
     );
     n++;
   }
@@ -50,7 +52,7 @@ export function buildEditPrompt({ instruction, hasPersonRef, hasOutfitRef }: Edi
     "",
     `Make only this change to Image 1: "${change}"`,
     "",
-    "Keep everything else in Image 1 exactly as it is: her face, identity, expression, hair, skin tone, body, pose, the rest of the outfit, the background, lighting and framing.",
+    "Keep everything else in Image 1 exactly as it is: her face, identity, expression, hair, skin tone, body, pose, the rest of the outfit, the background, lighting and framing. Never put back clothing from any other image unless the change asks for it.",
     "Return one photorealistic image with the same framing and aspect ratio as Image 1.",
   );
   return lines.join("\n");

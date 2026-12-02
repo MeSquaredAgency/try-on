@@ -1,5 +1,6 @@
 import { isAuthed, unauthorized } from "@/lib/auth";
-import { DEFAULT_HQ_MODEL, DEFAULT_MODEL } from "@/lib/engines/gemini";
+import { DEFAULT_HQ_MODEL, DEFAULT_IMAGE_SIZE, DEFAULT_MODEL, DEFAULT_VISION_MODEL } from "@/lib/engines/gemini";
+import { faceRestoreEnabled } from "@/lib/face";
 import { getInboxStore } from "@/lib/inbox-store";
 import { dailyLimit } from "@/lib/rate-limit";
 
@@ -17,6 +18,9 @@ export async function GET(request: Request) {
       model: process.env.GEMINI_IMAGE_MODEL || DEFAULT_MODEL,
       hqModel: process.env.GEMINI_IMAGE_MODEL_HQ || DEFAULT_HQ_MODEL,
       dailyLimit: dailyLimit(),
+      imageSize: process.env.GEMINI_IMAGE_SIZE || DEFAULT_IMAGE_SIZE,
+      faceRestore: faceRestoreEnabled(),
+      visionModel: process.env.GEMINI_VISION_MODEL || DEFAULT_VISION_MODEL,
     },
     { headers: { "cache-control": "no-store" } },
   );

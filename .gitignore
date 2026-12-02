@@ -43,3 +43,5 @@ next-env.d.ts
 
 # local Share inbox (dev only)
 /.inbox
+# local backup store (dev only)
+/.backup
