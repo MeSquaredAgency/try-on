@@ -18,37 +18,31 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import { TWEAK_PRESETS } from "@/lib/tweaks";
 import type { Tweak } from "@/lib/use-studio";
 import { HangerIcon } from "./ui";
 
-type Chip = { label: string; icon: LucideIcon; instruction?: string; fill?: string; withOutfit?: boolean };
-
-// One-tap tweaks. "fill" chips start a sentence for her to finish.
-const CHIPS: Chip[] = [
-  {
-    label: "Closer to the outfit",
-    icon: Shirt,
-    instruction: "Make the clothing match the outfit reference more exactly: colours, fabric, pattern, cut and details",
-    withOutfit: true,
-  },
-  { label: "Better fit", icon: Ruler, instruction: "Make the outfit fit her body more naturally, with realistic drape, folds and shadows" },
-  { label: "Match the light", icon: Contrast, instruction: "Make the lighting and colour of the outfit blend naturally with the rest of the photo" },
-  { label: "Keep my face", icon: ScanFace, instruction: "Restore her face exactly as in the reference photo of her" },
-  { label: "Keep my hair", icon: UserRound, instruction: "Restore her hair exactly as in the reference photo of her" },
-  { label: "Shorter", icon: Scissors, instruction: "Make the hem a little shorter" },
-  { label: "Longer", icon: MoveVertical, instruction: "Make the hem a little longer" },
-  { label: "No bag", icon: ShoppingBag, instruction: "Remove the bag and any bag straps" },
-  { label: "Brighten", icon: Sun, instruction: "Brighten the photo slightly and make it look crisp, like a good phone photo" },
-  { label: "Shoes", icon: Footprints, fill: "Change the shoes to " },
-  { label: "Colour", icon: Palette, fill: "Change the colour of the " },
-  { label: "Background", icon: MountainSnow, fill: "Change the background to " },
-];
+// Icons for the one-tap tweaks in lib/tweaks.ts, by label.
+const ICONS: Record<string, LucideIcon> = {
+  "Closer to the outfit": Shirt,
+  "Better fit": Ruler,
+  "Match the light": Contrast,
+  "Keep my face": ScanFace,
+  "Keep my hair": UserRound,
+  Shorter: Scissors,
+  Longer: MoveVertical,
+  "No bag": ShoppingBag,
+  Brighten: Sun,
+  Shoes: Footprints,
+  Colour: Palette,
+  Background: MountainSnow,
+};
 
 export function TweakChips({ disabled, onTweak, onFill }: { disabled: boolean; onTweak: (t: Tweak) => void; onFill: (text: string) => void }) {
   return (
     <div className="fade-r no-scrollbar -mx-5 flex scroll-px-5 gap-2.5 overflow-x-auto px-5 py-1.5">
-      {CHIPS.map((chip) => {
-        const Icon = chip.icon;
+      {TWEAK_PRESETS.map((chip) => {
+        const Icon = ICONS[chip.label] ?? Shirt;
         return (
           <motion.button
             key={chip.label}
@@ -56,7 +50,10 @@ export function TweakChips({ disabled, onTweak, onFill }: { disabled: boolean; o
             disabled={disabled}
             whileTap={{ scale: 0.95 }}
             onClick={() =>
-              chip.fill ? onFill(chip.fill) : chip.instruction && onTweak({ instruction: chip.instruction, withOutfit: Boolean(chip.withOutfit) })
+              chip.fill
+                ? onFill(chip.fill)
+                : chip.instruction &&
+                  onTweak({ instruction: chip.instruction, label: chip.label, withOutfit: Boolean(chip.withOutfit) })
             }
             className="raised flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-3.5 pr-4 text-[14px] font-semibold text-ink shadow-soft disabled:opacity-50"
           >
@@ -73,7 +70,7 @@ export interface ComposerHandle {
   fill: (text: string) => void;
 }
 
-/** iMessage-style bar pinned to the bottom of the look screen. */
+/** Message-style bar under the tweak chips for describing a change in her own words. */
 export const TweakComposer = forwardRef<ComposerHandle, { disabled: boolean; onTweak: (t: Tweak) => void }>(
   function TweakComposer({ disabled, onTweak }, ref) {
     const [text, setText] = useState("");

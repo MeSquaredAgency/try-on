@@ -31,6 +31,7 @@
   --glow: 103 150 199;
   --shade: 29 54 92;
   --danger: #b03a55;
+  --on-danger: #ffffff;
   --sky-a: #d6e7f8;
   --sky-b: #e2e1f7;
   --sky-c: #e8f3fb;
@@ -65,6 +66,7 @@
     --glow: 120 165 214;
     --shade: 0 0 0;
     --danger: #f08ba1;
+  --on-danger: #2b0b15;
     --sky-a: #16283f;
     --sky-b: #1d1f3d;
     --sky-c: #11223a;
@@ -86,6 +88,7 @@
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
   --color-ring: var(--ring);
   --color-raised: var(--raised);
   --shadow-soft: 0 1px 2px rgb(var(--shade) / 0.05), 0 18px 40px -18px rgb(var(--shade) / 0.28);

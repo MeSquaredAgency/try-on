@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ApiError, editImage, tryOn } from "@/lib/client-api";
 import { imageSize } from "@/lib/image-prep";
 import {
@@ -19,9 +19,12 @@ import {
   type Photo,
   type Version,
 } from "@/lib/store";
+import { tweakVersionLabel } from "@/lib/tweaks";
 
 export interface Tweak {
   instruction: string;
+  /** The tweak button she tapped, used as the version's name. Free-text tweaks have none. */
+  label?: string;
   withOutfit: boolean;
 }
 
@@ -42,6 +45,8 @@ export function useStudio() {
   const [busy, setBusy] = useState<Busy | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const busyRef = useRef(false);
+  // Where the home screen was scrolled to when a look opened, so Back returns there.
+  const homeScroll = useRef<number | null>(null);
 
   useEffect(() => {
     requestPersistence();
@@ -66,10 +71,19 @@ export function useStudio() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  // Back from a look (button, swipe or delete) lands where she left the home screen,
+  // e.g. halfway down the lookbook, instead of at the top.
+  useLayoutEffect(() => {
+    if (openLookId || homeScroll.current === null) return;
+    window.scrollTo(0, homeScroll.current);
+    homeScroll.current = null;
+  }, [openLookId]);
+
   const showError = useCallback((message: string) => setToast(message), []);
   const clearToast = useCallback(() => setToast(null), []);
 
   const openLook = useCallback((id: string) => {
+    homeScroll.current = window.scrollY;
     history.pushState({ look: id }, "");
     setOpenLookId(id);
     window.scrollTo(0, 0);
@@ -174,8 +188,7 @@ export function useStudio() {
       ]);
       if (!image) throw new Error("Couldn't load this version.");
       const result = await editImage({ image, instruction: t.instruction, person, outfit, hq }, signal);
-      const label = t.instruction.length > 44 ? `${t.instruction.slice(0, 42)}…` : t.instruction;
-      await addVersion(look, await makeVersion(result.blob, "edit", label, result.model));
+      await addVersion(look, await makeVersion(result.blob, "edit", tweakVersionLabel(t.instruction, t.label), result.model));
     });
   }
 

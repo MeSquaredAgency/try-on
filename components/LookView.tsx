@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowDownToLine, ChevronLeft, Columns2, Ellipsis, PenLine, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getImage, type Look } from "@/lib/store";
+import { displayVersionLabel } from "@/lib/tweaks";
 import type { Tweak } from "@/lib/use-studio";
 import { CompareSlider } from "./CompareSlider";
 import { Sheet } from "./Sheet";
@@ -177,7 +178,7 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
         </button>
       </div>
 
-      <p className="mt-3 text-center text-[13px] text-muted">{version.label}</p>
+      <p className="mt-3 text-center text-[13px] text-muted">{displayVersionLabel(version.label)}</p>
       {look.notes && (
         <p className="mx-auto mt-2 flex w-fit max-w-full items-center gap-1.5 rounded-full bg-pastel-2 px-3 py-1 text-[12px] text-ink-soft">
           <PenLine size={12} strokeWidth={2} className="shrink-0 text-accent" />
@@ -234,7 +235,7 @@ export function LookView({ look, busy, onBack, onSelectVersion, onTweak, onRerol
               onDelete();
             }}
             className={`flex h-14 w-full items-center gap-3 rounded-[18px] px-5 text-[16px] font-semibold shadow-soft transition-colors ${
-              confirmDelete ? "bg-danger text-white" : "raised text-danger"
+              confirmDelete ? "bg-danger text-on-danger" : "raised text-danger"
             }`}
           >
             <Trash2 size={19} strokeWidth={1.8} />
